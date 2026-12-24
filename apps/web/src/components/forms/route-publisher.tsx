@@ -9,11 +9,8 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/misc";
-import { cn } from "@/lib/cn";
+import { DAYS, DayPicker, daysLabel, type Day } from "./day-picker";
 import { VEHICLE_TYPES, findCity, findVehicle } from "@/lib/data";
-
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-type Day = (typeof DAYS)[number];
 
 type Row = { key: number; to: string; via: string; vehicleType: string; rate: string; days: Day[] };
 
@@ -23,11 +20,6 @@ const START_ROWS: Row[] = [
   { key: 3, to: "Surat", via: "", vehicleType: "ICV_19FT", rate: "14000", days: ["Tue", "Fri"] },
   { key: 4, to: "Dehradun", via: "Delhi", vehicleType: "ICV_20FT", rate: "48000", days: ["Mon"] },
 ];
-
-function daysLabel(days: Day[]): string {
-  if (days.length === DAYS.length) return "Daily";
-  return `Every ${DAYS.filter((d) => days.includes(d)).join(", ")}`;
-}
 
 export function RoutePublisher() {
   const [origin, setOrigin] = useState("Rajkot");
@@ -39,10 +31,6 @@ export function RoutePublisher() {
   const cityName = (raw: string) => findCity(raw)?.name ?? raw.trim();
   const update = (key: number, patch: Partial<Row>) =>
     setRows((list) => list.map((r) => (r.key === key ? { ...r, ...patch } : r)));
-  const toggleDay = (row: Row, day: Day) =>
-    update(row.key, {
-      days: row.days.includes(day) ? row.days.filter((d) => d !== day) : [...row.days, day],
-    });
 
   function publish(e: FormEvent) {
     e.preventDefault();
@@ -171,39 +159,9 @@ export function RoutePublisher() {
             </div>
             <div className="mt-4">
               <p className="mb-1.5 text-sm font-semibold text-ink">Runs on</p>
-              <div className="flex flex-wrap gap-2">
-                {DAYS.map((d) => {
-                  const on = r.days.includes(d);
-                  return (
-                    <button
-                      key={d}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => toggleDay(r, d)}
-                      className={cn(
-                        "h-10 min-w-12 rounded-xl border px-3 text-sm font-semibold transition-colors",
-                        on
-                          ? "border-brand-600 bg-brand-600 text-white"
-                          : "border-line bg-white text-ink-soft hover:border-brand-300",
-                      )}
-                    >
-                      {d}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() =>
-                    update(r.key, { days: r.days.length === DAYS.length ? [] : [...DAYS] })
-                  }
-                  className="h-10 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
-                >
-                  {r.days.length === DAYS.length ? "Clear" : "Daily"}
-                </button>
-              </div>
+              <DayPicker value={r.days} onChange={(days) => update(r.key, { days })} />
               <p className="mt-2 text-sm text-ink-muted">
-                {r.days.length ? daysLabel(r.days) : "No days chosen"} ·{" "}
-                {findVehicle(r.vehicleType)?.short}
+                {daysLabel(r.days)} · {findVehicle(r.vehicleType)?.short}
               </p>
             </div>
           </Card>

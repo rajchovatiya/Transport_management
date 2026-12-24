@@ -5,15 +5,13 @@ import { ArrowLeft, CircleCheck, FileText, Inbox, Send, ShieldAlert } from "luci
 import { useState, type FormEvent } from "react";
 import { useRole } from "@/components/app/role-context";
 import { EnquiryStatusBadge } from "@/components/dashboard/shared";
+import { SendQuoteDialog, type QuoteDraft } from "@/components/listing/send-quote-dialog";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog } from "@/components/ui/dialog";
-import { Field, Input } from "@/components/ui/field";
+import { Input } from "@/components/ui/field";
 import { Avatar } from "@/components/ui/misc";
 import { cn } from "@/lib/cn";
 import { SAMPLE_ENQUIRIES, type ChatMessage, type Enquiry } from "@/lib/mock";
-
-const QUOTE_INCLUDES = ["Loading", "Unloading", "Toll", "GST"];
 
 export function EnquiryInbox({ initialId }: { initialId?: string }) {
   const { role } = useRole();
@@ -26,9 +24,6 @@ export function EnquiryInbox({ initialId }: { initialId?: string }) {
   const [mobileChat, setMobileChat] = useState(Boolean(initialId));
   const [text, setText] = useState("");
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const [quoteAmount, setQuoteAmount] = useState("");
-  const [quoteDays, setQuoteDays] = useState("2");
-  const [quoteIncludes, setQuoteIncludes] = useState<string[]>(["Loading", "Toll"]);
 
   const selected = enquiries.find((e) => e.id === selectedId);
   const counterpart = (e: Enquiry) => (viewer === "customer" ? e.carrier.name : e.customer);
@@ -63,24 +58,20 @@ export function EnquiryInbox({ initialId }: { initialId?: string }) {
     setText("");
   }
 
-  function sendQuote(e: FormEvent) {
-    e.preventDefault();
-    const amount = Number(quoteAmount);
-    if (!(amount > 0)) return;
+  function sendQuote(quote: QuoteDraft) {
     append(
       {
         from: "carrier",
         quote: {
-          amount,
-          includes: quoteIncludes,
-          transitDays: Math.max(1, Number(quoteDays) || 1),
+          amount: quote.amount,
+          includes: quote.includes,
+          transitDays: quote.transitDays,
           validTill: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
         },
       },
       "Quote sent",
     );
     setQuoteOpen(false);
-    setQuoteAmount("");
   }
 
   return (
@@ -292,58 +283,16 @@ export function EnquiryInbox({ initialId }: { initialId?: string }) {
         </div>
       )}
 
-      <Dialog open={quoteOpen} onClose={() => setQuoteOpen(false)} title="Send a quote">
-        <form onSubmit={sendQuote} className="grid gap-4">
-          <Field label="Final price for the full truck" htmlFor="quote-amount">
-            <Input
-              id="quote-amount"
-              inputMode="numeric"
-              placeholder="e.g. 30000"
-              icon={<span className="text-base font-semibold">₹</span>}
-              value={quoteAmount}
-              onChange={(e) => setQuoteAmount(e.target.value.replace(/\D/g, ""))}
-              autoFocus
-            />
-          </Field>
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold text-ink">Price includes</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {QUOTE_INCLUDES.map((item) => (
-                <label
-                  key={item}
-                  className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5"
-                >
-                  <input
-                    type="checkbox"
-                    className="size-5 accent-brand-600"
-                    checked={quoteIncludes.includes(item)}
-                    onChange={(e) =>
-                      setQuoteIncludes((list) =>
-                        e.target.checked ? [...list, item] : list.filter((x) => x !== item),
-                      )
-                    }
-                  />
-                  {item}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <Field label="Reaches in (days)" htmlFor="quote-days">
-            <Input
-              id="quote-days"
-              inputMode="numeric"
-              value={quoteDays}
-              onChange={(e) => setQuoteDays(e.target.value.replace(/\D/g, ""))}
-            />
-          </Field>
-          <Button type="submit" size="lg" full disabled={!(Number(quoteAmount) > 0)}>
-            Send quote
-          </Button>
-          <p className="text-center text-xs text-ink-muted">
-            The customer sees it at once. A quote is valid for 48 hours.
-          </p>
-        </form>
-      </Dialog>
+      <SendQuoteDialog
+        open={quoteOpen}
+        onClose={() => setQuoteOpen(false)}
+        onSend={sendQuote}
+        summary={
+          selected
+            ? `${selected.from} → ${selected.to} · ${formatWeight(selected.weightKg)} · ${selected.vehicle}`
+            : undefined
+        }
+      />
     </Card>
   );
 }

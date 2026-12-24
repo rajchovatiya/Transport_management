@@ -18,7 +18,9 @@ import { ChoiceCard, Field, Input, Select, Textarea } from "@/components/ui/fiel
 import { Notice, Steps } from "@/components/ui/misc";
 import { cn } from "@/lib/cn";
 import { VEHICLE_TYPES, findCity, findVehicle } from "@/lib/data";
+import { AGENCY_VEHICLES, findFleetVehicle, type FleetVehicle } from "@/lib/carrier-data";
 import type { BodyType } from "@/lib/types";
+import { useRole } from "@/components/app/role-context";
 
 const STEPS = ["Truck", "Route & dates", "Price"];
 const BODIES: BodyType[] = ["Open", "Closed", "Container"];
@@ -40,16 +42,22 @@ type Form = {
   note: string;
 };
 
-export function PostTruckForm() {
+function PostTruckFormInner({
+  initialVehicle,
+  fleet,
+}: {
+  initialVehicle?: FleetVehicle;
+  fleet?: FleetVehicle[];
+}) {
   const today = istDateString(0);
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<Form>({
-    vehicleNo: "GJ03CD5678",
-    vehicleType: "ICV_20FT",
-    body: "Closed",
-    from: "",
+    vehicleNo: initialVehicle?.number ?? "",
+    vehicleType: initialVehicle?.typeCode ?? "ICV_20FT",
+    body: initialVehicle?.body ?? "Closed",
+    from: findCity(initialVehicle?.location)?.name ?? "",
     anyDestination: false,
     to: "",
     via: [],
@@ -154,6 +162,41 @@ export function PostTruckForm() {
       <form onSubmit={next} noValidate className="mt-8">
         {step === 0 ? (
           <div className="grid gap-5">
+            {fleet?.length ? (
+              <Field
+                label="Choose one of your trucks"
+                htmlFor="fleet-truck"
+                hint="Fills in the details below. Or type a new truck number."
+              >
+                <Select
+                  id="fleet-truck"
+                  value={fleet.find((v) => v.number === form.vehicleNo)?.id ?? ""}
+                  onChange={(e) => {
+                    const v = fleet.find((x) => x.id === e.target.value);
+                    if (!v) return;
+                    setForm((f) => ({
+                      ...f,
+                      vehicleNo: v.number,
+                      vehicleType: v.typeCode,
+                      body: v.body,
+                      from: f.from || (findCity(v.location)?.name ?? ""),
+                    }));
+                  }}
+                >
+                  <option value="">Select a truck</option>
+                  {fleet.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {formatVehicleNumber(v.number)} · {findVehicle(v.typeCode)?.short} · {v.body}
+                      {v.status === "free"
+                        ? " · Free"
+                        : v.status === "trip"
+                          ? " · On a trip"
+                          : " · In repair"}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : null}
             <div className="grid gap-5 sm:grid-cols-2">
               <Field
                 label="Truck number"
@@ -417,5 +460,19 @@ export function PostTruckForm() {
         </div>
       </form>
     </Card>
+  );
+}
+
+/** Post an empty truck. Agencies pick from their fleet; drivers get their own truck filled in. */
+export function PostTruckForm({ vehicleId }: { vehicleId?: string }) {
+  const { role } = useRole();
+  const chosen =
+    findFleetVehicle(vehicleId) ?? (role === "driver" ? findFleetVehicle("v-ravi") : undefined);
+  return (
+    <PostTruckFormInner
+      key={`${role}-${chosen?.id ?? "none"}`}
+      initialVehicle={chosen}
+      fleet={role === "agency" ? AGENCY_VEHICLES : undefined}
+    />
   );
 }

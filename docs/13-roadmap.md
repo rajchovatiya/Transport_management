@@ -2,6 +2,8 @@
 
 **Update 24 Dec 2026 (founder decision):** build the **website first** and move **document verification later**. The mobile app and verification move to *Phase 1.5*, right after the website MVP. The backend API is built for all clients from day one, so the mobile app later reuses everything.
 
+**Update 24 Dec 2026 (second founder decision):** after M0, finish **all website screens with sample data first** (stages F1–F4), then build the backend (M1–M7) and connect the screens to real data. No Docker for now: when the database is needed, a free online PostgreSQL with PostGIS also works.
+
 ## 1. Phases at a glance
 
 | Phase | Goal | Headline features | Rough timing* |
@@ -18,7 +20,11 @@
 | # | Milestone | What gets built | Done when | Est. |
 |---|---|---|---|---|
 | **M0** | Setup & design | Monorepo (npm workspaces + Turborepo) · design tokens (simple blue theme) · UI components · shared utils with tests · **main website pages designed with sample data** · Docker file for the local database (used from M1) | You approve the look and feel; `npm run dev` opens the website on your PC | 1 wk |
-| **M1** | Backend & accounts | NestJS API · PostgreSQL + PostGIS + Redis via Docker · Prisma migrations (incl. PostGIS triggers & constraints) · phone OTP login (OTP shown in terminal during development) · onboarding for 3 account types · org profile · team invites & roles · sessions · consent records · admin login with 2FA | You can sign up as each type and log in | 2 wk |
+| **F1** | Transporter tools (sample data) | My truck posts + post detail · find loads ("on my way home") · regular routes list & edit · rate cards + CSV import/export · my trucks · drivers · team & invites · business profile · simple reports | Every "Soon" item in the agency/driver menu opens a working screen | 1 wk |
+| **F2** | Customer & booking screens (sample data) | My loads · bookings list · load & route detail · reviews · saved searches · assign truck & driver · LR print · POD upload · e-way bill · cancel · dispute · write review · report · notifications · settings · refer · driver trip screen · empty/error/loading states | A full booking can be clicked through end to end | 1 wk |
+| **F3** | Public pages (sample data) | For transporters · for drivers · SEO route & city pages · help & FAQ · contact · legal page drafts · invite accept · privacy consent | Every link in the header and footer opens a page | 1 wk |
+| **F4** | Admin panel (sample data) | Separate admin site: login, KPI dashboard, users & organisations, listing moderation, reports & blocklist, bookings & disputes, master data, pricing settings, staff & roles, audit log | Admin can click through daily operations | 1 wk |
+| **M1** | Backend & accounts | NestJS API · PostgreSQL + PostGIS + Redis (free online database, or Docker) · Prisma migrations (incl. PostGIS triggers & constraints) · phone OTP login (OTP shown in terminal during development) · onboarding for 3 account types · org profile · team invites & roles · sessions · consent records · admin login with 2FA | You can sign up as each type and log in | 2 wk |
 | **M2** | Locations & fleet | All-India places & pincodes import + city search · vehicle types · vehicles (owned & attached) · drivers | An agency adds trucks and drivers | 1–2 wk |
 | **M3** | Supply listings | Quick "Post truck" (< 60 s) · regular routes with via cities & schedules · **bulk route publisher** + CSV · rate cards + CSV · road-path service (cached) · expiry & "Still available?" checks · public truck pages & carrier profiles | A driver posts Delhi → Rajkot; an agency publishes 10 routes in one go | 2–3 wk |
 | **M4** | Demand & smart matching | Load posts · search trucks & loads · **matching engine** (direct, on-route, extension, any-destination, regular routes) · scoring · indicative pricing · list + map views · saved alerts · email/in-app match alerts · golden test set | Rajkot → Dehradun search shows the Rajkot → Delhi truck as "+250 km extension" | 3 wk |
@@ -26,7 +32,7 @@
 | **M6** | Admin & safety | Reports · fraud rules · blocklist · suspend/ban · review moderation · KPI dashboard & route analytics · listing moderation · CMS & FAQs · settings & feature flags · audit log · support lookup | Admin can run daily operations | 2 wk |
 | **M7** | Growth & launch | SEO route & city pages + sitemaps · WhatsApp notifications & share images · referrals · assisted onboarding & bulk import · installable website (PWA) · performance & security review · load test · monitoring · production on AWS Mumbai · legal pages | Public launch | 2–3 wk |
 
-**MVP total: roughly 16–19 weeks.**
+**MVP total: roughly 19–22 weeks.** F1–F4 add about 4 weeks up front but shorten M2–M7, because the screens already exist and only need connecting.
 
 ## 3. How we work together
 
@@ -50,7 +56,7 @@ flowchart LR
 
 | When | Item | Why | Notes |
 |---|---|---|---|
-| **Before M1** | Install **Docker Desktop** for Windows (with WSL 2) | Runs the database & Redis on your PC | I'll guide you |
+| **Before M1** | A **database**: free online PostgreSQL with PostGIS (e.g. Neon or Supabase) *or* Docker Desktop | Stores real accounts and posts | Docker needs Intel virtualization switched on in BIOS (it is off on the current PC) |
 | **Before M1** | **GitHub** account + private repository | Backup and history of the code | |
 | **Soon** | **Brand name + domain** | Website name, SEO pages, SMS sender ID | Check trademark availability |
 | **Soon (long lead time)** | **Registered business** with PAN/GST | Needed for SMS DLT, WhatsApp Business, Razorpay, Play Store | Start now |

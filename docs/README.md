@@ -1,6 +1,6 @@
 # Transport Exchange: Product Blueprint
 
-**Working name** (final brand to be decided) · Version 0.2 · 24 Dec 2026 · **Status: approved 24 Dec 2026 (v0.2: website first, verification later). Milestone M0 in progress.**
+**Working name** (final brand to be decided) · Version 0.2 · 24 Dec 2026 · **Status: approved 24 Dec 2026 (v0.2: website first, verification later). M0 done; F1 (transporter tools) in progress.**
 
 India's online transport exchange: customers find trucks, transport agencies publish fleets, routes and rates, and independent drivers find return loads. Smart route matching links them all.
 

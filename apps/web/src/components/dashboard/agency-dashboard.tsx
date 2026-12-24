@@ -163,6 +163,9 @@ export function AgencyDashboard() {
                 </li>
               ))}
             </ul>
+            <ButtonLink href="/fleet" variant="outline" full className="mt-4">
+              Manage trucks <ArrowRight />
+            </ButtonLink>
           </Card>
 
           <Card className="p-5">
@@ -186,6 +189,14 @@ export function AgencyDashboard() {
         <CardHeader
           title="Loads that match your trucks"
           description="Customers who posted loads from your area"
+          action={
+            <Link
+              href="/find-loads"
+              className="text-sm font-semibold text-brand-700 hover:underline"
+            >
+              Find more
+            </Link>
+          }
         />
         <ul className="divide-y divide-line">
           {MATCHING_LOADS.map((load) => {

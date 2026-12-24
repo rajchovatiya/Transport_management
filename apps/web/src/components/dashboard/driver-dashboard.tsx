@@ -19,6 +19,7 @@ import {
   Share2,
   Truck,
 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { RouteLine } from "@/components/listing/bits";
 import { Badge } from "@/components/ui/badge";
@@ -93,6 +94,9 @@ export function DriverDashboard() {
             <Button variant="outline" onClick={() => setBooked((b) => !b)}>
               {booked ? "Show it again" : "I got a load (hide post)"}
             </Button>
+            <ButtonLink href="/posts/TP-3120" variant="ghost">
+              Open post details
+            </ButtonLink>
           </div>
         </div>
       </Card>
@@ -116,6 +120,14 @@ export function DriverDashboard() {
         <CardHeader
           title="Loads near you"
           description={`Loads around ${post.from} for your ${post.vehicle}`}
+          action={
+            <Link
+              href="/find-loads"
+              className="text-sm font-semibold text-brand-700 hover:underline"
+            >
+              Find more
+            </Link>
+          }
         />
         <ul className="divide-y divide-line">
           {LOADS_NEAR_DRIVER.map((load) => (

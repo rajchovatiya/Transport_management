@@ -2,18 +2,23 @@
 
 import {
   ArrowLeft,
+  Building2,
+  ChartColumn,
   ClipboardList,
   FileText,
   Inbox,
+  IndianRupee,
   LayoutDashboard,
+  Megaphone,
   Menu,
-  Package,
+  PackageSearch,
+  Plus,
   Repeat,
   Search,
   Settings,
   Truck,
+  UserRound,
   Users,
-  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -22,43 +27,82 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/site/logo";
 import { PreviewBanner } from "@/components/site/preview-banner";
+import { ButtonLink } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/misc";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/types";
 import { ROLE_LABEL, RoleProvider, useRole } from "./role-context";
 
 type NavItem = { label: string; icon: LucideIcon; href?: string; badge?: number };
+type NavSection = { title?: string; items: NavItem[] };
 
 const BOOKING_HREF = "/bookings/TX-2612-000123";
 
-const NAV: Record<Role, NavItem[]> = {
+/** The one main action for each account type, shown as a big button above the menu. */
+const PRIMARY: Record<Role, { label: string; href: string }> = {
+  agency: { label: "Post a truck", href: "/trucks/new" },
+  driver: { label: "Post my truck", href: "/trucks/new" },
+  customer: { label: "Post a load", href: "/loads/new" },
+};
+
+const NAV: Record<Role, NavSection[]> = {
   agency: [
-    { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-    { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 6 },
-    { label: "Post a truck", icon: Truck, href: "/trucks/new" },
-    { label: "Regular routes", icon: Repeat, href: "/routes/new" },
-    { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
-    { label: "Find loads", icon: Search },
-    { label: "My trucks & drivers", icon: Users },
-    { label: "Rate cards", icon: Wallet },
-    { label: "Settings", icon: Settings },
+    {
+      items: [
+        { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+        { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 6 },
+        { label: "Find loads", icon: PackageSearch, href: "/find-loads" },
+        { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
+      ],
+    },
+    {
+      title: "My listings",
+      items: [
+        { label: "Truck posts", icon: Megaphone, href: "/posts" },
+        { label: "Regular routes", icon: Repeat, href: "/routes" },
+        { label: "Rate cards", icon: IndianRupee, href: "/rates" },
+      ],
+    },
+    {
+      title: "My business",
+      items: [
+        { label: "Trucks", icon: Truck, href: "/fleet" },
+        { label: "Drivers", icon: UserRound, href: "/drivers" },
+        { label: "Team", icon: Users, href: "/team" },
+        { label: "Reports", icon: ChartColumn, href: "/reports" },
+        { label: "Business profile", icon: Building2, href: "/profile" },
+      ],
+    },
   ],
   driver: [
-    { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-    { label: "Post my truck", icon: Truck, href: "/trucks/new" },
-    { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 2 },
-    { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
-    { label: "Find loads", icon: Search },
-    { label: "Settings", icon: Settings },
+    {
+      items: [
+        { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+        { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 2 },
+        { label: "Find loads", icon: PackageSearch, href: "/find-loads" },
+        { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
+      ],
+    },
+    {
+      title: "My truck",
+      items: [
+        { label: "Truck posts", icon: Megaphone, href: "/posts" },
+        { label: "Truck details", icon: Truck, href: "/fleet/v-ravi" },
+        { label: "My profile", icon: UserRound, href: "/profile" },
+      ],
+    },
   ],
   customer: [
-    { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-    { label: "Find trucks", icon: Search, href: "/search" },
-    { label: "Post a load", icon: Package, href: "/loads/new" },
-    { label: "My load & quotes", icon: FileText, href: "/loads/LD-1042" },
-    { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 1 },
-    { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
-    { label: "Settings", icon: Settings },
+    {
+      items: [
+        { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+        { label: "Find trucks", icon: Search, href: "/search" },
+        { label: "My load & quotes", icon: FileText, href: "/loads/LD-1042" },
+        { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 1 },
+        { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
+      ],
+    },
+    { title: "Account", items: [{ label: "Settings", icon: Settings }] },
   ],
 };
 
@@ -100,6 +144,60 @@ function RoleSwitcher() {
   );
 }
 
+function NavLink({
+  item,
+  pathname,
+  onNavigate,
+}: {
+  item: NavItem;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const active = item.href ? pathname === item.href || pathname.startsWith(`${item.href}/`) : false;
+  const body = (
+    <>
+      <item.icon className="size-5 shrink-0" aria-hidden />
+      <span className="flex-1 truncate">{item.label}</span>
+      {item.badge ? (
+        <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
+          {item.badge}
+        </span>
+      ) : null}
+      {!item.href ? (
+        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-ink-muted">
+          Soon
+        </span>
+      ) : null}
+    </>
+  );
+  return (
+    <li>
+      {item.href ? (
+        <Link
+          href={item.href}
+          onClick={onNavigate}
+          className={cn(
+            "flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] font-medium transition-colors",
+            active
+              ? "bg-brand-50 text-brand-700"
+              : "text-ink-soft hover:bg-slate-50 hover:text-ink",
+          )}
+          aria-current={active ? "page" : undefined}
+        >
+          {body}
+        </Link>
+      ) : (
+        <span
+          className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2 text-[15px] font-medium text-ink-muted/70"
+          title="Coming in a later stage"
+        >
+          {body}
+        </span>
+      )}
+    </li>
+  );
+}
+
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { role } = useRole();
   const pathname = usePathname();
@@ -109,56 +207,24 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col gap-5 p-4">
       <Logo className="px-2 pt-1" />
       <RoleSwitcher />
-      <nav aria-label="Dashboard" className="flex-1">
-        <ul className="space-y-1">
-          {NAV[role].map((item) => {
-            const active = item.href
-              ? pathname === item.href || pathname.startsWith(`${item.href}/`)
-              : false;
-            const body = (
-              <>
-                <item.icon className="size-5 shrink-0" aria-hidden />
-                <span className="flex-1 truncate">{item.label}</span>
-                {item.badge ? (
-                  <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
-                    {item.badge}
-                  </span>
-                ) : null}
-                {!item.href ? (
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-ink-muted">
-                    Soon
-                  </span>
-                ) : null}
-              </>
-            );
-            return (
-              <li key={item.label}>
-                {item.href ? (
-                  <Link
-                    href={item.href}
-                    onClick={onNavigate}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors",
-                      active
-                        ? "bg-brand-50 text-brand-700"
-                        : "text-ink-soft hover:bg-slate-50 hover:text-ink",
-                    )}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <span
-                    className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-ink-muted/70"
-                    title="Coming in a later milestone"
-                  >
-                    {body}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+      <ButtonLink href={PRIMARY[role].href} onClick={onNavigate} full>
+        <Plus /> {PRIMARY[role].label}
+      </ButtonLink>
+      <nav aria-label="Dashboard" className="flex-1 space-y-5">
+        {NAV[role].map((section, si) => (
+          <div key={section.title ?? si}>
+            {section.title ? (
+              <p className="mb-1 px-3 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                {section.title}
+              </p>
+            ) : null}
+            <ul className="space-y-0.5">
+              {section.items.map((item) => (
+                <NavLink key={item.label} item={item} pathname={pathname} onNavigate={onNavigate} />
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
       <div className="space-y-3 border-t border-line pt-4">
         <div className="flex items-center gap-3 px-1">
