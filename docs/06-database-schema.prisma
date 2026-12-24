@@ -1,0 +1,2129 @@
+// ============================================================================
+// Transport Exchange: DRAFT Prisma schema (blueprint v0.1, 24 Dec 2026)
+// Moves to packages/db/prisma/schema.prisma in milestone M0.
+//
+// Conventions (see 06-database-schema.md):
+// - Table names snake_case plural via @@map; column names camelCase.
+// - IDs: UUID v7 (time-ordered) stored as native uuid.
+// - Money: Decimal(12,2) in INR. Weights: Int kg. Volumes: Int cubic feet.
+// - Timestamps: timestamptz. Pure dates (availability, pickup date): date.
+// - PostGIS columns are Unsupported(...) + nullable. They are filled by DB triggers in SQL
+//   migrations from the lat/lng columns, so Prisma can still create rows.
+// - Phase tags in comments: [MVP] [P2] [P3]. Dormant = built, switched off.
+// ============================================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis, pg_trgm, btree_gist]
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum OrgType {
+  CUSTOMER
+  AGENCY
+  INDEPENDENT_DRIVER
+}
+
+enum OrgStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  DELETED
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  DELETED
+}
+
+enum MemberRole {
+  OWNER
+  MANAGER
+  STAFF
+  DRIVER
+}
+
+enum MemberStatus {
+  ACTIVE
+  REMOVED
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum DevicePlatform {
+  ANDROID
+  IOS
+  WEB
+}
+
+enum DriverStatus {
+  ACTIVE
+  INACTIVE
+  REMOVED
+}
+
+enum VehicleCategory {
+  MINI
+  LCV
+  ICV
+  MCV
+  HCV
+  TRAILER
+}
+
+enum BodyType {
+  OPEN
+  CLOSED_CONTAINER
+  FLATBED_TRAILER
+  LOWBED_TRAILER
+  SEMI_TRAILER
+  TANKER
+  TIPPER
+  REEFER
+  CAR_CARRIER
+  OTHER
+}
+
+enum PermitType {
+  NATIONAL
+  STATE
+  LOCAL
+}
+
+enum VehicleOwnership {
+  OWNED
+  ATTACHED
+}
+
+enum VehicleStatus {
+  ACTIVE
+  ON_TRIP
+  IN_MAINTENANCE
+  INACTIVE
+  REMOVED
+}
+
+enum PlaceType {
+  CITY
+  TOWN
+  VILLAGE
+  LOCALITY
+  INDUSTRIAL_AREA
+  TRANSPORT_HUB
+  PORT
+}
+
+enum RouteFrequency {
+  DAILY
+  WEEKLY
+  ON_DEMAND
+}
+
+enum RouteStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum LoadType {
+  FTL
+  PTL
+  PARCEL
+}
+
+enum PricingModel {
+  PER_TRIP
+  PER_KM
+  PER_TONNE
+  PER_KG
+  PER_CFT
+}
+
+enum GstMode {
+  EXTRA
+  INCLUDED
+  NOT_APPLICABLE
+}
+
+enum PostStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  BOOKED
+  EXPIRED
+  CANCELLED
+  REMOVED
+}
+
+enum PostSource {
+  WEB
+  APP
+  ADMIN_ASSISTED
+  BULK_IMPORT
+  WHATSAPP
+}
+
+enum ModerationStatus {
+  OK
+  FLAGGED
+  REMOVED
+}
+
+enum PackagingType {
+  LOOSE
+  BOXES
+  BAGS
+  PALLETS
+  DRUMS
+  ROLLS
+  BUNDLES
+  MACHINERY
+  OTHER
+}
+
+enum PaymentTerms {
+  ADVANCE_AND_BALANCE
+  FULL_ON_DELIVERY
+  CREDIT
+  TO_DISCUSS
+}
+
+enum ContactPreference {
+  CALL_AND_CHAT
+  CHAT_ONLY
+}
+
+enum SearchKind {
+  TRUCKS
+  LOADS
+}
+
+enum ContextType {
+  TRUCK_POST
+  LOAD_POST
+  ROUTE
+  PROFILE
+  BOOKING
+}
+
+enum ContactChannel {
+  CALL
+  WHATSAPP
+}
+
+enum EnquiryDirection {
+  CUSTOMER_TO_CARRIER
+  CARRIER_TO_CUSTOMER
+}
+
+enum EnquiryStatus {
+  NEW
+  VIEWED
+  RESPONDED
+  QUOTED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+
+enum MessageKind {
+  TEXT
+  IMAGE
+  DOCUMENT
+  LOCATION
+  QUOTE
+  SYSTEM
+}
+
+enum QuoteStatus {
+  SENT
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  VEHICLE_ASSIGNED
+  REACHED_PICKUP
+  LOADED
+  IN_TRANSIT
+  REACHED_DESTINATION
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum BookingSource {
+  QUOTE
+  DIRECT_ENTRY
+}
+
+enum BookingEventType {
+  STATUS_CHANGE
+  NOTE
+  DOCUMENT_ADDED
+  LOCATION_UPDATE
+  ASSIGNMENT
+  PAYMENT_RECORDED
+}
+
+enum LrPaymentBasis {
+  PAID
+  TO_PAY
+  TO_BE_BILLED
+}
+
+enum OfflinePaymentStatus {
+  NOT_RECORDED
+  ADVANCE_PAID
+  FULLY_PAID
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  UNDER_REVIEW
+  HIDDEN
+}
+
+enum VerificationSubject {
+  ORGANIZATION
+  DRIVER
+  VEHICLE
+  USER
+}
+
+enum VerificationType {
+  GSTIN
+  PAN
+  TRANSPORTER_ID
+  DRIVING_LICENCE
+  VEHICLE_RC
+  BUSINESS_ADDRESS
+  OFFICE_VISIT
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum VerificationMethod {
+  API
+  MANUAL
+  DIGILOCKER
+}
+
+enum DocumentType {
+  GST_CERTIFICATE
+  PAN_CARD
+  DRIVING_LICENCE
+  VEHICLE_RC
+  INSURANCE
+  PERMIT
+  FITNESS_CERTIFICATE
+  PUC
+  LR
+  POD
+  INVOICE
+  EWAY_BILL
+  PHOTO
+  OTHER
+}
+
+enum DocumentStatus {
+  ACTIVE
+  REPLACED
+  DELETED
+}
+
+enum ScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  FAILED
+}
+
+enum ReportTargetType {
+  ORGANIZATION
+  USER
+  TRUCK_POST
+  LOAD_POST
+  ROUTE
+  REVIEW
+  MESSAGE
+  BOOKING
+}
+
+enum ReportReason {
+  FAKE_LISTING
+  ADVANCE_PAYMENT_SCAM
+  NO_SHOW
+  WRONG_INFORMATION
+  ABUSIVE_BEHAVIOUR
+  GOODS_DAMAGED_OR_MISSING
+  PAYMENT_NOT_RECEIVED
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  IN_REVIEW
+  ACTION_TAKEN
+  DISMISSED
+}
+
+enum DisputeCategory {
+  NO_SHOW
+  DELAY
+  DAMAGE
+  SHORTAGE
+  PAYMENT
+  BEHAVIOUR
+  OTHER
+}
+
+enum DisputeStatus {
+  OPEN
+  AWAITING_RESPONSE
+  IN_MEDIATION
+  RESOLVED
+  CLOSED
+}
+
+enum TrustSignalStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+}
+
+enum BlocklistKind {
+  PHONE
+  GSTIN
+  PAN
+  VEHICLE_NUMBER
+  DEVICE
+  IP
+  UPI_ID
+}
+
+enum NotificationCategory {
+  ENQUIRY
+  MESSAGE
+  QUOTE
+  BOOKING
+  MATCH_ALERT
+  LISTING
+  VERIFICATION
+  DOCUMENT_EXPIRY
+  ACCOUNT
+  SYSTEM
+  MARKETING
+}
+
+enum NotificationChannel {
+  IN_APP
+  PUSH
+  SMS
+  WHATSAPP
+  EMAIL
+}
+
+enum DeliveryStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SKIPPED
+}
+
+enum ContentKind {
+  PAGE
+  BLOG
+  HELP
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum CreditReason {
+  PURCHASE
+  LEAD_UNLOCK
+  BONUS
+  REFUND
+  ADJUSTMENT
+}
+
+enum FeaturedTarget {
+  TRUCK_POST
+  ROUTE
+  PROFILE
+}
+
+enum PaymentPurpose {
+  SUBSCRIPTION
+  CREDITS
+  FEATURED
+  COMMISSION
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum AdminStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum ActorType {
+  USER
+  ADMIN
+  SYSTEM
+}
+
+enum OutboxStatus {
+  PENDING
+  PUBLISHED
+  FAILED
+}
+
+enum AllocationStatus {
+  HELD
+  CONFIRMED
+  RELEASED
+}
+
+// ============================================================================
+// IDENTITY, ORGANISATIONS, SESSIONS  [MVP]
+// ============================================================================
+
+model User {
+  id               String     @id @default(uuid(7)) @db.Uuid
+  phone            String     @unique // E.164, +91XXXXXXXXXX
+  phoneVerifiedAt  DateTime?  @db.Timestamptz(3)
+  name             String?
+  email            String?    @unique
+  emailVerifiedAt  DateTime?  @db.Timestamptz(3)
+  avatarUrl        String?
+  locale           String     @default("en")
+  status           UserStatus @default(ACTIVE)
+  referralCode     String?    @unique
+  referredByUserId String?    @db.Uuid
+  lastActiveAt     DateTime?  @db.Timestamptz(3)
+  deletedAt        DateTime?  @db.Timestamptz(3)
+  createdAt        DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
+
+  referredBy              User?                    @relation("Referrals", fields: [referredByUserId], references: [id])
+  referrals               User[]                   @relation("Referrals")
+  memberships             Membership[]
+  invitesSent             Invite[]
+  sessions                Session[]
+  devices                 Device[]
+  consentRecords          ConsentRecord[]
+  driverProfile           Driver?
+  truckPosts              TruckPost[]
+  loadPosts               LoadPost[]
+  routesCreated           Route[]
+  savedSearches           SavedSearch[]
+  contactReveals          ContactReveal[]
+  enquiriesCreated        Enquiry[]
+  messagesSent            Message[]
+  quotesCreated           Quote[]
+  bookingsCreated         Booking[]
+  bookingEvents           BookingEvent[]
+  reviewsWritten          Review[]
+  reportsFiled            Report[]
+  documentsUploaded       Document[]
+  verificationsRequested  Verification[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+
+  @@map("users")
+}
+
+model ConsentRecord {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  userId        String   @db.Uuid
+  purpose       String // e.g. "terms", "privacy", "whatsapp_updates", "marketing"
+  noticeVersion String
+  granted       Boolean
+  ip            String?
+  userAgent     String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("consent_records")
+}
+
+model Session {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @db.Uuid
+  deviceId         String?   @db.Uuid
+  familyId         String    @db.Uuid // rotation family; reuse of an old token revokes the family
+  refreshTokenHash String    @unique
+  ip               String?
+  userAgent        String?
+  lastUsedAt       DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt        DateTime  @db.Timestamptz(3)
+  revokedAt        DateTime? @db.Timestamptz(3)
+  revokeReason     String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+model Device {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  userId          String         @db.Uuid
+  platform        DevicePlatform
+  pushToken       String?        @unique
+  appVersion      String?
+  osVersion       String?
+  fingerprintHash String? // fraud signals (same device on many accounts)
+  lastSeenAt      DateTime       @default(now()) @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@index([userId])
+  @@index([fingerprintHash])
+  @@map("devices")
+}
+
+model Organization {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  type               OrgType
+  name               String // display / trade name
+  legalName          String?
+  slug               String    @unique // public profile URL
+  about              String?
+  logoUrl            String?
+  phone              String // public business phone (revealed via ContactReveal only)
+  whatsappPhone      String?
+  email              String?
+  gstin              String? // public data; duplicates across orgs are flagged, not blocked
+  panEnc             Bytes? // encrypted (KMS envelope)
+  panHash            String? // HMAC for duplicate detection
+  transporterId      String? // TRANSIN for unregistered transporters (e-way bill)
+  yearEstablished    Int?
+  addressLine        String?
+  pincode            String?
+  basePlaceId        String?   @db.Uuid
+  serviceStateCodes  String[] // e.g. ["GJ","RJ","DL"]
+  status             OrgStatus @default(ACTIVE)
+  verificationTier   Int       @default(0) // 0 none, 1 phone, 2 documents, 3 office visited
+  badges             String[] // denormalised: ["PHONE","GST","RC","DL"]
+  ratingAvg          Decimal   @default(0) @db.Decimal(3, 2)
+  ratingCount        Int       @default(0)
+  responseRatePct    Int? // last 90 days
+  avgResponseMinutes Int?
+  completedBookings  Int       @default(0)
+  cancellationPct    Int? // last 90 days
+  trustScore         Int       @default(50) // internal 0..100, never shown raw
+  planCode           String    @default("FREE") // entitlement plan (monetisation dormant)
+  lastActiveAt       DateTime? @db.Timestamptz(3)
+  deletedAt          DateTime? @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @db.Timestamptz(3)
+
+  basePlace          Place?            @relation("OrgBase", fields: [basePlaceId], references: [id])
+  memberships        Membership[]
+  invites            Invite[]
+  drivers            Driver[]
+  vehicles           Vehicle[]
+  routes             Route[]
+  rateCards          RateCard[]
+  truckPosts         TruckPost[]
+  loadPosts          LoadPost[]
+  savedSearches      SavedSearch[]
+  revealsMade        ContactReveal[]   @relation("RevealViewer")
+  revealsReceived    ContactReveal[]   @relation("RevealTarget")
+  enquiriesSent      Enquiry[]         @relation("EnquiryFrom")
+  enquiriesReceived  Enquiry[]         @relation("EnquiryTo")
+  quotesAsCarrier    Quote[]           @relation("QuoteCarrier")
+  quotesAsCustomer   Quote[]           @relation("QuoteCustomer")
+  bookingsAsCustomer Booking[]         @relation("BookingCustomer")
+  bookingsAsCarrier  Booking[]         @relation("BookingCarrier")
+  counters           OrgCounter[]
+  reviewsGiven       Review[]          @relation("ReviewBy")
+  reviewsReceived    Review[]          @relation("ReviewOf")
+  verifications      Verification[]
+  documents          Document[]
+  disputesRaised     Dispute[]         @relation("DisputeBy")
+  disputesAgainst    Dispute[]         @relation("DisputeAgainst")
+  trustSignals       TrustSignal[]
+  blocksMade         OrgBlock[]        @relation("BlockBy")
+  blocksReceived     OrgBlock[]        @relation("BlockOf")
+  subscriptions      Subscription[]
+  creditWallet       CreditWallet?
+  featuredListings   FeaturedListing[]
+  payments           Payment[]
+
+  @@index([type, status])
+  @@index([gstin])
+  @@index([panHash])
+  @@index([basePlaceId])
+  @@map("organizations")
+}
+
+model Membership {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  orgId     String       @db.Uuid
+  userId    String       @db.Uuid
+  role      MemberRole
+  status    MemberStatus @default(ACTIVE)
+  joinedAt  DateTime     @default(now()) @db.Timestamptz(3)
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3)
+
+  org  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Invite {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  orgId           String       @db.Uuid
+  phone           String
+  role            MemberRole
+  tokenHash       String       @unique
+  invitedByUserId String       @db.Uuid
+  status          InviteStatus @default(PENDING)
+  expiresAt       DateTime     @db.Timestamptz(3)
+  acceptedAt      DateTime?    @db.Timestamptz(3)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  invitedBy User         @relation(fields: [invitedByUserId], references: [id])
+
+  @@index([phone, status])
+  @@map("invites")
+}
+
+model OrgCounter {
+  orgId     String @db.Uuid
+  key       String // "LR", "INVOICE"
+  prefix    String @default("")
+  nextValue Int    @default(1)
+
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@id([orgId, key])
+  @@map("org_counters")
+}
+
+// ============================================================================
+// LOCATIONS (All-India master data)  [MVP]
+// ============================================================================
+
+model State {
+  code             String  @id // "GJ", "DL", "MH"
+  name             String
+  gstStateCode     String  @unique // "24" for Gujarat
+  isUnionTerritory Boolean @default(false)
+
+  districts    District[]
+  places       Place[]
+  pincodes     Pincode[]
+  dieselPrices DieselPrice[]
+
+  @@map("states")
+}
+
+model District {
+  id        String @id @default(uuid(7)) @db.Uuid
+  stateCode String
+  name      String
+
+  state    State     @relation(fields: [stateCode], references: [code])
+  places   Place[]
+  pincodes Pincode[]
+
+  @@unique([stateCode, name])
+  @@map("districts")
+}
+
+model Place {
+  id             String                                 @id @default(uuid(7)) @db.Uuid
+  name           String
+  slug           String                                 @unique // "rajkot-gujarat"
+  type           PlaceType
+  stateCode      String
+  districtId     String?                                @db.Uuid
+  lat            Float
+  lng            Float
+  location       Unsupported("geography(Point, 4326)")? // set by DB trigger from lat/lng
+  aliases        String[] // alternative spellings: "Rajkot", "Rajkot City"
+  population     Int?
+  isPopular      Boolean                                @default(false)
+  isTransportHub Boolean                                @default(false)
+  active         Boolean                                @default(true)
+  createdAt      DateTime                               @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                               @updatedAt @db.Timestamptz(3)
+
+  state           State           @relation(fields: [stateCode], references: [code])
+  district        District?       @relation(fields: [districtId], references: [id])
+  pincodes        Pincode[]
+  orgsBased       Organization[]  @relation("OrgBase")
+  driversHome     Driver[]        @relation("DriverHome")
+  vehiclesCurrent Vehicle[]       @relation("VehicleCurrent")
+  lanesFrom       LaneGeometry[]  @relation("LaneOrigin")
+  lanesTo         LaneGeometry[]  @relation("LaneDestination")
+  routesFrom      Route[]         @relation("RouteOrigin")
+  routesTo        Route[]         @relation("RouteDestination")
+  routeStops      RouteStop[]
+  rateCardsFrom   RateCard[]      @relation("RateOrigin")
+  rateCardsTo     RateCard[]      @relation("RateDestination")
+  truckPostsFrom  TruckPost[]     @relation("TruckOrigin")
+  truckPostsTo    TruckPost[]     @relation("TruckDestination")
+  truckPostStops  TruckPostStop[]
+  loadPickups     LoadPost[]      @relation("LoadPickup")
+  loadDrops       LoadPost[]      @relation("LoadDrop")
+  enquiryPickups  Enquiry[]       @relation("EnquiryPickup")
+  enquiryDrops    Enquiry[]       @relation("EnquiryDrop")
+  bookingPickups  Booking[]       @relation("BookingPickup")
+  bookingDrops    Booking[]       @relation("BookingDrop")
+  searchesFrom    SavedSearch[]   @relation("SearchOrigin")
+  searchesTo      SavedSearch[]   @relation("SearchDestination")
+  lanePagesFrom   LanePage[]      @relation("LanePageOrigin")
+  lanePagesTo     LanePage[]      @relation("LanePageDestination")
+
+  @@index([stateCode])
+  @@index([name])
+  @@map("places")
+}
+
+model Pincode {
+  code       String                                 @id // 6 digits
+  officeName String?
+  stateCode  String
+  districtId String?                                @db.Uuid
+  placeId    String?                                @db.Uuid
+  lat        Float?
+  lng        Float?
+  location   Unsupported("geography(Point, 4326)")? // set by DB trigger from lat/lng
+
+  state    State     @relation(fields: [stateCode], references: [code])
+  district District? @relation(fields: [districtId], references: [id])
+  place    Place?    @relation(fields: [placeId], references: [id])
+
+  @@index([placeId])
+  @@map("pincodes")
+}
+
+model LaneGeometry {
+  id                 String                                      @id @default(uuid(7)) @db.Uuid
+  originPlaceId      String                                      @db.Uuid
+  destinationPlaceId String                                      @db.Uuid
+  viaKey             String                                      @default("") // sorted via place ids joined, "" = direct
+  distanceKm         Decimal                                     @db.Decimal(8, 2)
+  durationMinutes    Int
+  encodedPolyline    String
+  path               Unsupported("geography(LineString, 4326)")? // set by geo worker
+  provider           String // "google", "osrm", ...
+  computedAt         DateTime                                    @default(now()) @db.Timestamptz(3)
+
+  origin      Place       @relation("LaneOrigin", fields: [originPlaceId], references: [id])
+  destination Place       @relation("LaneDestination", fields: [destinationPlaceId], references: [id])
+  routes      Route[]
+  truckPosts  TruckPost[]
+  loadPosts   LoadPost[]
+
+  @@unique([originPlaceId, destinationPlaceId, viaKey])
+  @@map("lane_geometries")
+}
+
+// ============================================================================
+// CATALOGUE  [MVP]
+// ============================================================================
+
+model VehicleType {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  code            String          @unique // "LCV_14FT", "HCV_32FT_MXL"
+  name            String // "14 ft LCV (4 T)"
+  category        VehicleCategory
+  defaultBodyType BodyType
+  lengthFt        Decimal?        @db.Decimal(5, 2)
+  capacityKgMin   Int
+  capacityKgMax   Int
+  wheels          Int?
+  iconKey         String?
+  sortOrder       Int             @default(0)
+  active          Boolean         @default(true)
+
+  vehicles          Vehicle[]
+  truckPosts        TruckPost[]
+  routeVehicleTypes RouteVehicleType[]
+  loadPostTypes     LoadPostVehicleType[]
+  rateCards         RateCard[]
+  pricingParameters PricingParameter[]
+  enquiries         Enquiry[]
+  quotes            Quote[]
+  bookings          Booking[]
+
+  @@map("vehicle_types")
+}
+
+model GoodsCategory {
+  id                         String  @id @default(uuid(7)) @db.Uuid
+  code                       String  @unique
+  name                       String
+  parentId                   String? @db.Uuid
+  isHazardous                Boolean @default(false)
+  requiresTemperatureControl Boolean @default(false)
+  sortOrder                  Int     @default(0)
+  active                     Boolean @default(true)
+
+  parent    GoodsCategory?  @relation("GoodsTree", fields: [parentId], references: [id])
+  children  GoodsCategory[] @relation("GoodsTree")
+  loadPosts LoadPost[]
+  enquiries Enquiry[]
+  bookings  Booking[]
+
+  @@map("goods_categories")
+}
+
+// ============================================================================
+// FLEET  [MVP]
+// ============================================================================
+
+model Driver {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  orgId              String             @db.Uuid
+  userId             String?            @unique @db.Uuid // set when the driver logs into the app
+  name               String
+  phone              String
+  photoUrl           String?
+  dlNumberEnc        Bytes? // encrypted
+  dlNumberHash       String? // HMAC, duplicate detection
+  dlLast4            String?
+  dlValidTill        DateTime?          @db.Date
+  dlVehicleClasses   String[]
+  experienceYears    Int?
+  languages          String[]
+  homePlaceId        String?            @db.Uuid
+  status             DriverStatus       @default(ACTIVE)
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  createdAt          DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(3)
+
+  org             Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user            User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  homePlace       Place?         @relation("DriverHome", fields: [homePlaceId], references: [id])
+  vehiclesDriving Vehicle[]      @relation("VehicleCurrentDriver")
+  truckPosts      TruckPost[]
+  bookings        Booking[]
+  locationPings   LocationPing[]
+
+  @@index([orgId])
+  @@index([phone])
+  @@index([dlNumberHash])
+  @@map("drivers")
+}
+
+model Vehicle {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  orgId              String             @db.Uuid
+  registrationNumber String // normalised: "GJ03AB1234" or "22BH1234AA"
+  vehicleTypeId      String             @db.Uuid
+  bodyType           BodyType
+  lengthFt           Decimal?           @db.Decimal(5, 2)
+  widthFt            Decimal?           @db.Decimal(5, 2)
+  heightFt           Decimal?           @db.Decimal(5, 2)
+  capacityKg         Int
+  volumeCft          Int?
+  wheels             Int?
+  make               String?
+  model              String?
+  manufactureYear    Int?
+  permitType         PermitType?
+  ownership          VehicleOwnership   @default(OWNED)
+  photoUrls          String[]
+  gpsDeviceId        String?
+  currentPlaceId     String?            @db.Uuid
+  currentDriverId    String?            @db.Uuid
+  status             VehicleStatus      @default(ACTIVE)
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  createdAt          DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(3)
+
+  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  vehicleType   VehicleType  @relation(fields: [vehicleTypeId], references: [id])
+  currentPlace  Place?       @relation("VehicleCurrent", fields: [currentPlaceId], references: [id])
+  currentDriver Driver?      @relation("VehicleCurrentDriver", fields: [currentDriverId], references: [id], onDelete: SetNull)
+  truckPosts    TruckPost[]
+  quotes        Quote[]
+  bookings      Booking[]
+
+  @@unique([orgId, registrationNumber])
+  @@index([registrationNumber]) // cross-org duplicates are a fraud signal
+  @@index([orgId, status])
+  @@map("vehicles")
+}
+
+// ============================================================================
+// SUPPLY: REGULAR ROUTES, RATE CARDS, TRUCK POSTS  [MVP]
+// ============================================================================
+
+model Route {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  orgId              String           @db.Uuid
+  createdByUserId    String?          @db.Uuid
+  originPlaceId      String           @db.Uuid
+  destinationPlaceId String           @db.Uuid
+  laneGeometryId     String?          @db.Uuid
+  frequency          RouteFrequency
+  daysOfWeek         Int[] // 0 = Sunday … 6 = Saturday (WEEKLY)
+  departureTime      String? // "HH:mm" IST
+  transitDays        Int?
+  loadTypes          LoadType[]
+  acceptsEnRoute     Boolean          @default(true)
+  maxDetourKm        Int              @default(50)
+  maxExtensionKm     Int              @default(0)
+  notes              String?
+  status             RouteStatus      @default(ACTIVE)
+  moderationStatus   ModerationStatus @default(OK)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(3)
+
+  org          Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdBy    User?              @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  origin       Place              @relation("RouteOrigin", fields: [originPlaceId], references: [id])
+  destination  Place              @relation("RouteDestination", fields: [destinationPlaceId], references: [id])
+  laneGeometry LaneGeometry?      @relation(fields: [laneGeometryId], references: [id])
+  stops        RouteStop[]
+  vehicleTypes RouteVehicleType[]
+  rateCards    RateCard[]
+  enquiries    Enquiry[]
+
+  @@index([orgId, status])
+  @@index([originPlaceId, destinationPlaceId])
+  @@map("routes")
+}
+
+model RouteStop {
+  id       String @id @default(uuid(7)) @db.Uuid
+  routeId  String @db.Uuid
+  placeId  String @db.Uuid
+  sequence Int
+
+  route Route @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  place Place @relation(fields: [placeId], references: [id])
+
+  @@unique([routeId, sequence])
+  @@map("route_stops")
+}
+
+model RouteVehicleType {
+  routeId       String @db.Uuid
+  vehicleTypeId String @db.Uuid
+
+  route       Route       @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  vehicleType VehicleType @relation(fields: [vehicleTypeId], references: [id])
+
+  @@id([routeId, vehicleTypeId])
+  @@map("route_vehicle_types")
+}
+
+model RateCard {
+  id                   String       @id @default(uuid(7)) @db.Uuid
+  orgId                String       @db.Uuid
+  routeId              String?      @db.Uuid
+  originPlaceId        String?      @db.Uuid
+  destinationPlaceId   String?      @db.Uuid
+  originStateCode      String? // state-level rate: "GJ" → "DL"
+  destinationStateCode String?
+  vehicleTypeId        String?      @db.Uuid
+  loadType             LoadType     @default(FTL)
+  pricingModel         PricingModel
+  rate                 Decimal      @db.Decimal(12, 2)
+  minimumCharge        Decimal?     @db.Decimal(12, 2)
+  loadingCharge        Decimal?     @db.Decimal(12, 2)
+  unloadingCharge      Decimal?     @db.Decimal(12, 2)
+  includesToll         Boolean      @default(false)
+  gstMode              GstMode      @default(EXTRA)
+  validFrom            DateTime?    @db.Date
+  validTo              DateTime?    @db.Date
+  active               Boolean      @default(true)
+  notes                String?
+  createdAt            DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime     @updatedAt @db.Timestamptz(3)
+
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  route       Route?       @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  origin      Place?       @relation("RateOrigin", fields: [originPlaceId], references: [id])
+  destination Place?       @relation("RateDestination", fields: [destinationPlaceId], references: [id])
+  vehicleType VehicleType? @relation(fields: [vehicleTypeId], references: [id])
+
+  @@index([orgId, active])
+  @@index([originPlaceId, destinationPlaceId, vehicleTypeId])
+  @@map("rate_cards")
+}
+
+model TruckPost {
+  id                  String                                 @id @default(uuid(7)) @db.Uuid
+  orgId               String                                 @db.Uuid
+  postedByUserId      String                                 @db.Uuid
+  vehicleId           String?                                @db.Uuid
+  vehicleTypeId       String                                 @db.Uuid
+  driverId            String?                                @db.Uuid
+  originPlaceId       String                                 @db.Uuid
+  originLat           Float
+  originLng           Float
+  originPoint         Unsupported("geography(Point, 4326)")? // set by DB trigger from lat/lng
+  destinationPlaceId  String?                                @db.Uuid // null when anyDestination
+  destinationLat      Float?
+  destinationLng      Float?
+  destinationPoint    Unsupported("geography(Point, 4326)")? // set by DB trigger from lat/lng
+  anyDestination      Boolean                                @default(false)
+  preferredStateCodes String[] // "any destination in GJ/MH"
+  laneGeometryId      String?                                @db.Uuid
+  availableFrom       DateTime                               @db.Date
+  availableTo         DateTime                               @db.Date
+  loadType            LoadType                               @default(FTL)
+  capacityKg          Int
+  availableCapacityKg Int? // [P2] PTL remaining capacity
+  availableVolumeCft  Int? // [P2]
+  expectedRate        Decimal?                               @db.Decimal(12, 2)
+  rateModel           PricingModel                           @default(PER_TRIP)
+  negotiable          Boolean                                @default(true)
+  acceptsEnRoute      Boolean                                @default(true)
+  maxDetourKm         Int                                    @default(50)
+  maxExtensionKm      Int                                    @default(0)
+  notes               String?
+  status              PostStatus                             @default(ACTIVE)
+  moderationStatus    ModerationStatus                       @default(OK)
+  source              PostSource                             @default(APP)
+  lastConfirmedAt     DateTime                               @default(now()) @db.Timestamptz(3) // freshness
+  expiresAt           DateTime                               @db.Timestamptz(3)
+  viewCount           Int                                    @default(0)
+  revealCount         Int                                    @default(0)
+  enquiryCount        Int                                    @default(0)
+  createdAt           DateTime                               @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime                               @updatedAt @db.Timestamptz(3)
+
+  org                 Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  postedBy            User                 @relation(fields: [postedByUserId], references: [id])
+  vehicle             Vehicle?             @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  vehicleType         VehicleType          @relation(fields: [vehicleTypeId], references: [id])
+  driver              Driver?              @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  origin              Place                @relation("TruckOrigin", fields: [originPlaceId], references: [id])
+  destination         Place?               @relation("TruckDestination", fields: [destinationPlaceId], references: [id])
+  laneGeometry        LaneGeometry?        @relation(fields: [laneGeometryId], references: [id])
+  stops               TruckPostStop[]
+  enquiries           Enquiry[]
+  capacityAllocations CapacityAllocation[]
+
+  @@index([status, availableFrom, availableTo])
+  @@index([orgId, status])
+  @@index([vehicleId, status])
+  @@map("truck_posts")
+}
+
+model TruckPostStop {
+  id          String @id @default(uuid(7)) @db.Uuid
+  truckPostId String @db.Uuid
+  placeId     String @db.Uuid
+  sequence    Int
+
+  truckPost TruckPost @relation(fields: [truckPostId], references: [id], onDelete: Cascade)
+  place     Place     @relation(fields: [placeId], references: [id])
+
+  @@unique([truckPostId, sequence])
+  @@map("truck_post_stops")
+}
+
+// ============================================================================
+// DEMAND: LOAD POSTS, SAVED SEARCHES  [MVP]
+// ============================================================================
+
+model LoadPost {
+  id                String                                 @id @default(uuid(7)) @db.Uuid
+  orgId             String                                 @db.Uuid
+  postedByUserId    String                                 @db.Uuid
+  pickupPlaceId     String                                 @db.Uuid
+  pickupLat         Float
+  pickupLng         Float
+  pickupPoint       Unsupported("geography(Point, 4326)")? // set by DB trigger from lat/lng
+  pickupAddress     String?
+  pickupPincode     String?
+  dropPlaceId       String                                 @db.Uuid
+  dropLat           Float
+  dropLng           Float
+  dropPoint         Unsupported("geography(Point, 4326)")? // set by DB trigger from lat/lng
+  dropAddress       String?
+  dropPincode       String?
+  laneGeometryId    String?                                @db.Uuid
+  goodsCategoryId   String                                 @db.Uuid
+  goodsDescription  String?
+  weightKg          Int
+  volumeCft         Int?
+  maxItemLengthFt   Decimal?                               @db.Decimal(5, 2)
+  packagingType     PackagingType?
+  packageCount      Int?
+  loadType          LoadType                               @default(FTL)
+  pickupDate        DateTime                               @db.Date
+  pickupFlexDays    Int                                    @default(0)
+  budgetAmount      Decimal?                               @db.Decimal(12, 2)
+  paymentTerms      PaymentTerms                           @default(TO_DISCUSS)
+  needsInsurance    Boolean                                @default(false)
+  contactPreference ContactPreference                      @default(CALL_AND_CHAT)
+  status            PostStatus                             @default(ACTIVE)
+  moderationStatus  ModerationStatus                       @default(OK)
+  source            PostSource                             @default(APP)
+  expiresAt         DateTime                               @db.Timestamptz(3)
+  viewCount         Int                                    @default(0)
+  quoteCount        Int                                    @default(0)
+  createdAt         DateTime                               @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                               @updatedAt @db.Timestamptz(3)
+
+  org           Organization          @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  postedBy      User                  @relation(fields: [postedByUserId], references: [id])
+  pickupPlace   Place                 @relation("LoadPickup", fields: [pickupPlaceId], references: [id])
+  dropPlace     Place                 @relation("LoadDrop", fields: [dropPlaceId], references: [id])
+  laneGeometry  LaneGeometry?         @relation(fields: [laneGeometryId], references: [id])
+  goodsCategory GoodsCategory         @relation(fields: [goodsCategoryId], references: [id])
+  vehicleTypes  LoadPostVehicleType[]
+  enquiries     Enquiry[]
+
+  @@index([status, pickupDate])
+  @@index([orgId, status])
+  @@map("load_posts")
+}
+
+model LoadPostVehicleType {
+  loadPostId    String @db.Uuid
+  vehicleTypeId String @db.Uuid
+
+  loadPost    LoadPost    @relation(fields: [loadPostId], references: [id], onDelete: Cascade)
+  vehicleType VehicleType @relation(fields: [vehicleTypeId], references: [id])
+
+  @@id([loadPostId, vehicleTypeId])
+  @@map("load_post_vehicle_types")
+}
+
+model SavedSearch {
+  id                 String                @id @default(uuid(7)) @db.Uuid
+  userId             String                @db.Uuid
+  orgId              String                @db.Uuid
+  kind               SearchKind
+  originPlaceId      String                @db.Uuid
+  originRadiusKm     Int                   @default(50)
+  destinationPlaceId String?               @db.Uuid
+  vehicleTypeIds     String[]
+  loadType           LoadType?
+  alertChannels      NotificationChannel[]
+  active             Boolean               @default(true)
+  lastNotifiedAt     DateTime?             @db.Timestamptz(3)
+  createdAt          DateTime              @default(now()) @db.Timestamptz(3)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  origin      Place        @relation("SearchOrigin", fields: [originPlaceId], references: [id])
+  destination Place?       @relation("SearchDestination", fields: [destinationPlaceId], references: [id])
+
+  @@index([kind, active, originPlaceId])
+  @@map("saved_searches")
+}
+
+/// Demand analytics (append-only, monthly partitions in production). No FKs on purpose.
+model SearchLog {
+  id                 BigInt     @id @default(autoincrement())
+  userId             String?    @db.Uuid
+  kind               SearchKind
+  originPlaceId      String?    @db.Uuid
+  destinationPlaceId String?    @db.Uuid
+  travelDate         DateTime?  @db.Date
+  vehicleTypeId      String?    @db.Uuid
+  weightKg           Int?
+  resultCount        Int
+  createdAt          DateTime   @default(now()) @db.Timestamptz(3)
+
+  @@index([originPlaceId, destinationPlaceId, createdAt])
+  @@map("search_logs")
+}
+
+// ============================================================================
+// CONNECT: CONTACT REVEALS, ENQUIRIES, CHAT, QUOTES  [MVP]
+// ============================================================================
+
+model ContactReveal {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  viewerUserId String          @db.Uuid
+  viewerOrgId  String          @db.Uuid
+  targetOrgId  String          @db.Uuid
+  contextType  ContextType
+  contextId    String?         @db.Uuid
+  channel      ContactChannel?
+  ip           String?
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+
+  viewer    User         @relation(fields: [viewerUserId], references: [id])
+  viewerOrg Organization @relation("RevealViewer", fields: [viewerOrgId], references: [id])
+  targetOrg Organization @relation("RevealTarget", fields: [targetOrgId], references: [id])
+
+  @@index([viewerUserId, createdAt])
+  @@index([targetOrgId, createdAt])
+  @@map("contact_reveals")
+}
+
+model Enquiry {
+  id              String           @id @default(uuid(7)) @db.Uuid
+  number          String           @unique // "ENQ-2612-000123"
+  direction       EnquiryDirection
+  fromOrgId       String           @db.Uuid
+  toOrgId         String           @db.Uuid
+  createdByUserId String           @db.Uuid
+  groupId         String?          @db.Uuid // multi-carrier enquiry batch
+  truckPostId     String?          @db.Uuid
+  loadPostId      String?          @db.Uuid
+  routeId         String?          @db.Uuid
+  pickupPlaceId   String           @db.Uuid
+  dropPlaceId     String           @db.Uuid
+  pickupDate      DateTime?        @db.Date
+  weightKg        Int?
+  vehicleTypeId   String?          @db.Uuid
+  goodsCategoryId String?          @db.Uuid
+  note            String?
+  status          EnquiryStatus    @default(NEW)
+  fromLastReadAt  DateTime?        @db.Timestamptz(3)
+  toLastReadAt    DateTime?        @db.Timestamptz(3)
+  firstResponseAt DateTime?        @db.Timestamptz(3)
+  lastMessageAt   DateTime?        @db.Timestamptz(3)
+  expiresAt       DateTime         @db.Timestamptz(3)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+
+  fromOrg       Organization   @relation("EnquiryFrom", fields: [fromOrgId], references: [id])
+  toOrg         Organization   @relation("EnquiryTo", fields: [toOrgId], references: [id])
+  createdBy     User           @relation(fields: [createdByUserId], references: [id])
+  truckPost     TruckPost?     @relation(fields: [truckPostId], references: [id], onDelete: SetNull)
+  loadPost      LoadPost?      @relation(fields: [loadPostId], references: [id], onDelete: SetNull)
+  route         Route?         @relation(fields: [routeId], references: [id], onDelete: SetNull)
+  pickupPlace   Place          @relation("EnquiryPickup", fields: [pickupPlaceId], references: [id])
+  dropPlace     Place          @relation("EnquiryDrop", fields: [dropPlaceId], references: [id])
+  vehicleType   VehicleType?   @relation(fields: [vehicleTypeId], references: [id])
+  goodsCategory GoodsCategory? @relation(fields: [goodsCategoryId], references: [id])
+  messages      Message[]
+  quotes        Quote[]
+  booking       Booking?
+
+  @@index([toOrgId, status, createdAt])
+  @@index([fromOrgId, status, createdAt])
+  @@index([loadPostId])
+  @@index([truckPostId])
+  @@map("enquiries")
+}
+
+model Message {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  enquiryId    String      @db.Uuid
+  senderUserId String?     @db.Uuid // null for SYSTEM messages
+  senderOrgId  String?     @db.Uuid
+  kind         MessageKind @default(TEXT)
+  body         String?
+  documentId   String?     @db.Uuid
+  quoteId      String?     @db.Uuid
+  metadata     Json? // e.g. location {lat,lng}
+  editedAt     DateTime?   @db.Timestamptz(3)
+  deletedAt    DateTime?   @db.Timestamptz(3)
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+
+  enquiry  Enquiry   @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  sender   User?     @relation(fields: [senderUserId], references: [id], onDelete: SetNull)
+  document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  quote    Quote?    @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+
+  @@index([enquiryId, createdAt])
+  @@map("messages")
+}
+
+model Quote {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  enquiryId         String       @db.Uuid
+  carrierOrgId      String       @db.Uuid
+  customerOrgId     String       @db.Uuid
+  createdByUserId   String       @db.Uuid
+  vehicleTypeId     String?      @db.Uuid
+  vehicleId         String?      @db.Uuid
+  amount            Decimal      @db.Decimal(12, 2)
+  pricingModel      PricingModel @default(PER_TRIP)
+  loadingIncluded   Boolean      @default(false)
+  unloadingIncluded Boolean      @default(false)
+  tollIncluded      Boolean      @default(false)
+  gstMode           GstMode      @default(EXTRA)
+  advancePercent    Int?
+  transitDays       Int?
+  terms             String?
+  validUntil        DateTime     @db.Timestamptz(3)
+  status            QuoteStatus  @default(SENT)
+  respondedAt       DateTime?    @db.Timestamptz(3)
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime     @updatedAt @db.Timestamptz(3)
+
+  enquiry     Enquiry      @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  carrierOrg  Organization @relation("QuoteCarrier", fields: [carrierOrgId], references: [id])
+  customerOrg Organization @relation("QuoteCustomer", fields: [customerOrgId], references: [id])
+  createdBy   User         @relation(fields: [createdByUserId], references: [id])
+  vehicleType VehicleType? @relation(fields: [vehicleTypeId], references: [id])
+  vehicle     Vehicle?     @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  messages    Message[]
+  booking     Booking?
+
+  @@index([enquiryId])
+  @@index([customerOrgId, status])
+  @@map("quotes")
+}
+
+// ============================================================================
+// BOOKINGS & TRANSPORT DOCUMENTS  [MVP]
+// ============================================================================
+
+model Booking {
+  id                       String               @id @default(uuid(7)) @db.Uuid
+  bookingNumber            String               @unique // "TX-2612-000123"
+  source                   BookingSource
+  enquiryId                String?              @unique @db.Uuid
+  quoteId                  String?              @unique @db.Uuid
+  customerOrgId            String?              @db.Uuid // null for off-platform customer (direct entry)
+  offPlatformCustomerName  String?
+  offPlatformCustomerPhone String?
+  carrierOrgId             String               @db.Uuid
+  createdByUserId          String               @db.Uuid
+  vehicleId                String?              @db.Uuid
+  driverId                 String?              @db.Uuid
+  vehicleTypeId            String?              @db.Uuid
+  pickupPlaceId            String               @db.Uuid
+  pickupAddress            String?
+  pickupPincode            String?
+  dropPlaceId              String               @db.Uuid
+  dropAddress              String?
+  dropPincode              String?
+  consignorName            String?
+  consignorGstin           String?
+  consigneeName            String?
+  consigneeGstin           String?
+  goodsCategoryId          String?              @db.Uuid
+  goodsDescription         String?
+  weightKg                 Int?
+  packageCount             Int?
+  declaredGoodsValue       Decimal?             @db.Decimal(14, 2)
+  scheduledPickupDate      DateTime             @db.Date
+  agreedAmount             Decimal              @db.Decimal(12, 2)
+  advanceAmount            Decimal?             @db.Decimal(12, 2)
+  paymentBasis             LrPaymentBasis       @default(TO_PAY)
+  paymentStatus            OfflinePaymentStatus @default(NOT_RECORDED)
+  lrNumber                 String?
+  ewayBillNumber           String?
+  ewayBillValidUntil       DateTime?            @db.Timestamptz(3)
+  status                   BookingStatus        @default(CONFIRMED)
+  cancelledByOrgId         String?              @db.Uuid
+  cancelReason             String?
+  cancelledAt              DateTime?            @db.Timestamptz(3)
+  deliveredAt              DateTime?            @db.Timestamptz(3)
+  completedAt              DateTime?            @db.Timestamptz(3)
+  createdAt                DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime             @updatedAt @db.Timestamptz(3)
+
+  enquiry             Enquiry?             @relation(fields: [enquiryId], references: [id])
+  quote               Quote?               @relation(fields: [quoteId], references: [id])
+  customerOrg         Organization?        @relation("BookingCustomer", fields: [customerOrgId], references: [id])
+  carrierOrg          Organization         @relation("BookingCarrier", fields: [carrierOrgId], references: [id])
+  createdBy           User                 @relation(fields: [createdByUserId], references: [id])
+  vehicle             Vehicle?             @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  driver              Driver?              @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  vehicleType         VehicleType?         @relation(fields: [vehicleTypeId], references: [id])
+  pickupPlace         Place                @relation("BookingPickup", fields: [pickupPlaceId], references: [id])
+  dropPlace           Place                @relation("BookingDrop", fields: [dropPlaceId], references: [id])
+  goodsCategory       GoodsCategory?       @relation(fields: [goodsCategoryId], references: [id])
+  events              BookingEvent[]
+  documents           Document[]
+  reviews             Review[]
+  disputes            Dispute[]
+  capacityAllocations CapacityAllocation[]
+  locationPings       LocationPing[]
+
+  @@unique([carrierOrgId, lrNumber])
+  @@index([customerOrgId, status])
+  @@index([carrierOrgId, status])
+  @@index([driverId, status])
+  @@map("bookings")
+}
+
+model BookingEvent {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  bookingId   String           @db.Uuid
+  type        BookingEventType
+  status      BookingStatus?
+  note        String?
+  actorUserId String?          @db.Uuid
+  lat         Float?
+  lng         Float?
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actor   User?   @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId, createdAt])
+  @@map("booking_events")
+}
+
+// ============================================================================
+// TRUST: REVIEWS, VERIFICATION, DOCUMENTS, REPORTS, DISPUTES  [MVP]
+// ============================================================================
+
+model Review {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  bookingId     String       @db.Uuid
+  reviewerOrgId String       @db.Uuid
+  revieweeOrgId String       @db.Uuid
+  authorUserId  String       @db.Uuid
+  rating        Int // 1..5 (CHECK constraint in SQL)
+  tags          String[] // "On time", "Good vehicle", "Polite"
+  comment       String?
+  status        ReviewStatus @default(PUBLISHED)
+  reply         String?
+  repliedAt     DateTime?    @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+
+  booking  Booking      @relation(fields: [bookingId], references: [id])
+  reviewer Organization @relation("ReviewBy", fields: [reviewerOrgId], references: [id])
+  reviewee Organization @relation("ReviewOf", fields: [revieweeOrgId], references: [id])
+  author   User         @relation(fields: [authorUserId], references: [id])
+
+  @@unique([bookingId, reviewerOrgId])
+  @@index([revieweeOrgId, status, createdAt])
+  @@map("reviews")
+}
+
+model Verification {
+  id                String              @id @default(uuid(7)) @db.Uuid
+  orgId             String              @db.Uuid // owner org (for scoping)
+  subjectType       VerificationSubject
+  subjectId         String              @db.Uuid // org / driver / vehicle / user id
+  type              VerificationType
+  status            VerificationStatus  @default(PENDING)
+  method            VerificationMethod?
+  provider          String?
+  providerRef       String?
+  inputHash         String? // HMAC of the number checked (no plain storage)
+  result            Json? // minimal summary: name match, validity, status
+  rejectionReason   String?
+  requestedByUserId String?             @db.Uuid
+  reviewedByAdminId String?             @db.Uuid
+  verifiedAt        DateTime?           @db.Timestamptz(3)
+  expiresAt         DateTime?           @db.Timestamptz(3)
+  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @db.Timestamptz(3)
+
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  requestedBy User?        @relation(fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  reviewedBy  AdminUser?   @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+  documents   Document[]
+
+  @@index([status, createdAt])
+  @@index([subjectType, subjectId])
+  @@map("verifications")
+}
+
+model Document {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  orgId              String?        @db.Uuid
+  uploadedByUserId   String?        @db.Uuid
+  uploadedByAdminId  String?        @db.Uuid
+  type               DocumentType
+  entityType         String? // "VEHICLE", "DRIVER", "ORGANIZATION"
+  entityId           String?        @db.Uuid
+  bookingId          String?        @db.Uuid
+  verificationId     String?        @db.Uuid
+  storageKey         String         @unique
+  fileName           String
+  mimeType           String
+  sizeBytes          Int
+  sha256             String
+  scanStatus         ScanStatus     @default(PENDING)
+  documentNumberEnc  Bytes?
+  documentNumberHash String?
+  validTill          DateTime?      @db.Date // drives expiry reminders
+  status             DocumentStatus @default(ACTIVE)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  deletedAt          DateTime?      @db.Timestamptz(3)
+
+  org          Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  uploadedBy   User?         @relation(fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  booking      Booking?      @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  verification Verification? @relation(fields: [verificationId], references: [id], onDelete: SetNull)
+  messages     Message[]
+
+  @@index([entityType, entityId])
+  @@index([type, validTill])
+  @@index([bookingId])
+  @@map("documents")
+}
+
+model Report {
+  id                  String           @id @default(uuid(7)) @db.Uuid
+  reporterUserId      String           @db.Uuid
+  reporterOrgId       String?          @db.Uuid
+  targetType          ReportTargetType
+  targetId            String           @db.Uuid
+  reason              ReportReason
+  description         String?
+  evidenceDocumentIds String[]
+  status              ReportStatus     @default(OPEN)
+  priority            Int              @default(3) // 1 = urgent
+  assignedAdminId     String?          @db.Uuid
+  resolution          String?
+  resolvedAt          DateTime?        @db.Timestamptz(3)
+  createdAt           DateTime         @default(now()) @db.Timestamptz(3)
+
+  reporter      User       @relation(fields: [reporterUserId], references: [id])
+  assignedAdmin AdminUser? @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+
+  @@index([status, priority, createdAt])
+  @@index([targetType, targetId])
+  @@map("reports")
+}
+
+model Dispute {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  bookingId       String          @db.Uuid
+  raisedByOrgId   String          @db.Uuid
+  againstOrgId    String          @db.Uuid
+  category        DisputeCategory
+  description     String
+  status          DisputeStatus   @default(OPEN)
+  resolution      String?
+  assignedAdminId String?         @db.Uuid
+  resolvedAt      DateTime?       @db.Timestamptz(3)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+
+  booking       Booking      @relation(fields: [bookingId], references: [id])
+  raisedBy      Organization @relation("DisputeBy", fields: [raisedByOrgId], references: [id])
+  against       Organization @relation("DisputeAgainst", fields: [againstOrgId], references: [id])
+  assignedAdmin AdminUser?   @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("disputes")
+}
+
+/// Automatic fraud / quality flags raised by rules.
+model TrustSignal {
+  id        String            @id @default(uuid(7)) @db.Uuid
+  orgId     String?           @db.Uuid
+  userId    String?           @db.Uuid
+  type      String // "ADVANCE_KEYWORD", "UPI_IN_TEXT", "DUPLICATE_RC", "POST_BURST", ...
+  severity  Int // 1..5
+  details   Json
+  status    TrustSignalStatus @default(OPEN)
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+
+  org Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([status, severity, createdAt])
+  @@map("trust_signals")
+}
+
+model Blocklist {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  kind             BlocklistKind
+  valueHash        String // HMAC of normalised value
+  reason           String
+  createdByAdminId String        @db.Uuid
+  expiresAt        DateTime?     @db.Timestamptz(3)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+
+  createdBy AdminUser @relation(fields: [createdByAdminId], references: [id])
+
+  @@unique([kind, valueHash])
+  @@map("blocklist")
+}
+
+model OrgBlock {
+  blockerOrgId String   @db.Uuid
+  blockedOrgId String   @db.Uuid
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  blocker Organization @relation("BlockBy", fields: [blockerOrgId], references: [id], onDelete: Cascade)
+  blocked Organization @relation("BlockOf", fields: [blockedOrgId], references: [id], onDelete: Cascade)
+
+  @@id([blockerOrgId, blockedOrgId])
+  @@map("org_blocks")
+}
+
+// ============================================================================
+// NOTIFICATIONS  [MVP]
+// ============================================================================
+
+model Notification {
+  id        String               @id @default(uuid(7)) @db.Uuid
+  userId    String               @db.Uuid
+  orgId     String?              @db.Uuid
+  category  NotificationCategory
+  title     String
+  body      String
+  data      Json? // deep link, entity ids
+  readAt    DateTime?            @db.Timestamptz(3)
+  createdAt DateTime             @default(now()) @db.Timestamptz(3)
+
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model NotificationDelivery {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  notificationId String              @db.Uuid
+  channel        NotificationChannel
+  status         DeliveryStatus      @default(QUEUED)
+  provider       String?
+  providerRef    String?
+  error          String?
+  sentAt         DateTime?           @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([providerRef])
+  @@map("notification_deliveries")
+}
+
+model NotificationPreference {
+  userId   String               @db.Uuid
+  category NotificationCategory
+  channel  NotificationChannel
+  enabled  Boolean              @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, category, channel])
+  @@map("notification_preferences")
+}
+
+model NotificationTemplate {
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  key                String // "enquiry.new", "booking.status_changed"
+  channel            NotificationChannel
+  locale             String              @default("en")
+  title              String?
+  body               String // with {{variables}}
+  providerTemplateId String? // DLT template id / WhatsApp template name
+  active             Boolean             @default(true)
+  updatedAt          DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@unique([key, channel, locale])
+  @@map("notification_templates")
+}
+
+// ============================================================================
+// CMS, SEO, PRICING MASTER DATA  [MVP]
+// ============================================================================
+
+model CmsPage {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  kind             ContentKind   @default(PAGE)
+  slug             String        @unique
+  title            String
+  body             Json // block content
+  seoTitle         String?
+  seoDescription   String?
+  status           ContentStatus @default(DRAFT)
+  publishedAt      DateTime?     @db.Timestamptz(3)
+  updatedByAdminId String?       @db.Uuid
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@map("cms_pages")
+}
+
+model Faq {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  audience  String // "customer", "agency", "driver", "all"
+  question  String
+  answer    String
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  @@map("faqs")
+}
+
+model Banner {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  placement String // "home_top", "dashboard_agency"
+  title     String
+  imageUrl  String
+  linkUrl   String?
+  audience  String    @default("all")
+  startsAt  DateTime? @db.Timestamptz(3)
+  endsAt    DateTime? @db.Timestamptz(3)
+  active    Boolean   @default(true)
+
+  @@map("banners")
+}
+
+/// Editorial content for SEO lane pages; listings on the page are live data.
+model LanePage {
+  id                 String        @id @default(uuid(7)) @db.Uuid
+  originPlaceId      String        @db.Uuid
+  destinationPlaceId String        @db.Uuid
+  slug               String        @unique // "rajkot-to-delhi"
+  headline           String?
+  content            Json?
+  status             ContentStatus @default(PUBLISHED)
+  updatedAt          DateTime      @updatedAt @db.Timestamptz(3)
+
+  origin      Place @relation("LanePageOrigin", fields: [originPlaceId], references: [id])
+  destination Place @relation("LanePageDestination", fields: [destinationPlaceId], references: [id])
+
+  @@unique([originPlaceId, destinationPlaceId])
+  @@map("lane_pages")
+}
+
+model PricingParameter {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  vehicleTypeId   String   @db.Uuid
+  perKmRate       Decimal  @db.Decimal(8, 2)
+  minimumCharge   Decimal  @db.Decimal(12, 2)
+  backhaulFactor  Decimal  @default(1) @db.Decimal(4, 3) // < 1 on known return-heavy lanes
+  baseDieselPrice Decimal  @db.Decimal(6, 2) // diesel price the perKmRate was set at
+  effectiveFrom   DateTime @db.Timestamptz(3)
+  active          Boolean  @default(true)
+
+  vehicleType VehicleType @relation(fields: [vehicleTypeId], references: [id])
+
+  @@index([vehicleTypeId, active, effectiveFrom])
+  @@map("pricing_parameters")
+}
+
+model DieselPrice {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  stateCode     String
+  pricePerLitre Decimal  @db.Decimal(6, 2)
+  effectiveDate DateTime @db.Date
+
+  state State @relation(fields: [stateCode], references: [code])
+
+  @@unique([stateCode, effectiveDate])
+  @@map("diesel_prices")
+}
+
+// ============================================================================
+// BILLING (DORMANT in MVP; switched on in P2)
+// ============================================================================
+
+model Plan {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  code         String   @unique // "FREE", "AGENCY_PRO", "AGENCY_PREMIUM"
+  name         String
+  audience     OrgType
+  priceMonthly Decimal? @db.Decimal(10, 2)
+  priceYearly  Decimal? @db.Decimal(10, 2)
+  entitlements Json // {"maxActiveTruckPosts":10,"dailyContactReveals":30,"featured":false}
+  active       Boolean  @default(true)
+  sortOrder    Int      @default(0)
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id                     String             @id @default(uuid(7)) @db.Uuid
+  orgId                  String             @db.Uuid
+  planId                 String             @db.Uuid
+  status                 SubscriptionStatus
+  currentPeriodStart     DateTime           @db.Timestamptz(3)
+  currentPeriodEnd       DateTime           @db.Timestamptz(3)
+  cancelAtPeriodEnd      Boolean            @default(false)
+  provider               String? // "razorpay"
+  providerSubscriptionId String?            @unique
+  createdAt              DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime           @updatedAt @db.Timestamptz(3)
+
+  org  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  plan Plan         @relation(fields: [planId], references: [id])
+
+  @@index([orgId, status])
+  @@map("subscriptions")
+}
+
+model CreditWallet {
+  orgId     String   @id @db.Uuid
+  balance   Int      @default(0) // non-refundable platform credits, not money
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  org          Organization        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  transactions CreditTransaction[]
+
+  @@map("credit_wallets")
+}
+
+model CreditTransaction {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  orgId        String       @db.Uuid
+  delta        Int
+  balanceAfter Int
+  reason       CreditReason
+  refType      String?
+  refId        String?      @db.Uuid
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  wallet CreditWallet @relation(fields: [orgId], references: [orgId], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@map("credit_transactions")
+}
+
+model FeaturedListing {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  orgId      String         @db.Uuid
+  targetType FeaturedTarget
+  targetId   String         @db.Uuid
+  startsAt   DateTime       @db.Timestamptz(3)
+  endsAt     DateTime       @db.Timestamptz(3)
+  paymentId  String?        @db.Uuid
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+
+  org     Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  payment Payment?     @relation(fields: [paymentId], references: [id])
+
+  @@index([targetType, targetId, endsAt])
+  @@map("featured_listings")
+}
+
+model Payment {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  orgId             String         @db.Uuid
+  purpose           PaymentPurpose
+  amount            Decimal        @db.Decimal(12, 2)
+  currency          String         @default("INR")
+  provider          String         @default("razorpay")
+  providerOrderId   String?        @unique
+  providerPaymentId String?        @unique
+  status            PaymentStatus  @default(CREATED)
+  raw               Json? // verified webhook payload (no card data ever)
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime       @updatedAt @db.Timestamptz(3)
+
+  org              Organization      @relation(fields: [orgId], references: [id])
+  featuredListings FeaturedListing[]
+
+  @@index([orgId, createdAt])
+  @@map("payments")
+}
+
+// ============================================================================
+// ADMIN, AUDIT, SETTINGS, OUTBOX  [MVP]
+// ============================================================================
+
+model AdminUser {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  email         String      @unique
+  name          String
+  passwordHash  String // Argon2id
+  totpSecretEnc Bytes? // mandatory TOTP enrolment on first login
+  status        AdminStatus @default(ACTIVE)
+  lastLoginAt   DateTime?   @db.Timestamptz(3)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+
+  roles                 AdminUserRole[]
+  sessions              AdminSession[]
+  verificationsReviewed Verification[]
+  reportsAssigned       Report[]
+  disputesAssigned      Dispute[]
+  blocklistEntries      Blocklist[]
+
+  @@map("admin_users")
+}
+
+model AdminRole {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String   @unique // "Super Admin", "Verification Officer", ...
+  description String?
+  permissions String[] // "verification:review", "orgs:suspend", "settings:write", ...
+  isSystem    Boolean  @default(false)
+
+  users AdminUserRole[]
+
+  @@map("admin_roles")
+}
+
+model AdminUserRole {
+  adminUserId String @db.Uuid
+  roleId      String @db.Uuid
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  role      AdminRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([adminUserId, roleId])
+  @@map("admin_user_roles")
+}
+
+model AdminSession {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  adminUserId      String    @db.Uuid
+  refreshTokenHash String    @unique
+  ip               String?
+  userAgent        String?
+  expiresAt        DateTime  @db.Timestamptz(3)
+  revokedAt        DateTime? @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@map("admin_sessions")
+}
+
+/// Append-only. Monthly partitions in production. App DB role has INSERT only.
+model AuditLog {
+  id         BigInt    @id @default(autoincrement())
+  actorType  ActorType
+  actorId    String?   @db.Uuid
+  orgId      String?   @db.Uuid
+  action     String // "vehicle.update", "admin.org.suspend", "contact.reveal"
+  entityType String
+  entityId   String?
+  before     Json?
+  after      Json?
+  ip         String?
+  userAgent  String?
+  requestId  String?
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([entityType, entityId])
+  @@index([actorType, actorId, createdAt])
+  @@index([orgId, createdAt])
+  @@map("audit_logs")
+}
+
+model Setting {
+  key              String   @id // "matching.weights", "limits.dailyReveals.unverified"
+  value            Json
+  description      String?
+  updatedByAdminId String?  @db.Uuid
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("settings")
+}
+
+model FeatureFlag {
+  key         String   @id // "monetization", "whatsapp.notifications", "ptl"
+  enabled     Boolean  @default(false)
+  rules       Json? // optional targeting (org ids, % rollout, platform)
+  description String?
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("feature_flags")
+}
+
+model OutboxEvent {
+  id            BigInt       @id @default(autoincrement())
+  type          String // "truck_post.created"
+  aggregateType String
+  aggregateId   String
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  availableAt   DateTime     @default(now()) @db.Timestamptz(3)
+  publishedAt   DateTime?    @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([status, availableAt])
+  @@map("outbox_events")
+}
+
+// ============================================================================
+// PHASE 2: PART LOAD CAPACITY & LIVE TRACKING
+// ============================================================================
+
+/// [P2] Prevents PTL overbooking. Holds expire; confirm is an atomic conditional update.
+model CapacityAllocation {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  truckPostId String           @db.Uuid
+  bookingId   String?          @db.Uuid
+  weightKg    Int
+  volumeCft   Int?
+  status      AllocationStatus @default(HELD)
+  expiresAt   DateTime?        @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+
+  truckPost TruckPost @relation(fields: [truckPostId], references: [id], onDelete: Cascade)
+  booking   Booking?  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([truckPostId, status])
+  @@map("capacity_allocations")
+}
+
+/// [P2] Driver-app GPS pings during active trips. Monthly partitions; 90-day retention.
+model LocationPing {
+  id         BigInt   @id @default(autoincrement())
+  bookingId  String   @db.Uuid
+  driverId   String?  @db.Uuid
+  lat        Float
+  lng        Float
+  speedKmph  Float?
+  recordedAt DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  driver  Driver? @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId, recordedAt])
+  @@map("location_pings")
+}
