@@ -1,0 +1,7 @@
+node_modules
+.next
+.turbo
+dist
+coverage
+package-lock.json
+docs/06-database-schema.prisma

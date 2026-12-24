@@ -1,0 +1,43 @@
+/*
+ * Transport Exchange design tokens: Tailwind CSS v4 theme.
+ * A simple, high-contrast blue theme that is easy to read for everyone.
+ * Keep in sync with src/index.ts (used by the mobile app later).
+ */
+@theme {
+  /* Brand blue: main actions, links, selected states */
+  --color-brand-50: #eff4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-200: #bfd3fe;
+  --color-brand-300: #93b4fd;
+  --color-brand-400: #608dfa;
+  --color-brand-500: #3b6bf5;
+  --color-brand-600: #1f4fd1;
+  --color-brand-700: #1a40ad;
+  --color-brand-800: #1b378a;
+  --color-brand-900: #1c326f;
+  --color-brand-950: #142147;
+
+  /* Text and surfaces */
+  --color-ink: #0f172a;
+  --color-ink-soft: #334155;
+  --color-ink-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-canvas: #f5f7fb;
+  --color-surface: #ffffff;
+
+  /* Status colours (always used with an icon + text, never colour alone) */
+  --color-success: #15803d;
+  --color-success-soft: #ecfdf3;
+  --color-warning: #b45309;
+  --color-warning-soft: #fff8eb;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-accent: #f59e0b;
+  --color-accent-soft: #fff7e6;
+  --color-whatsapp: #16a34a;
+
+  /* Shape and depth */
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 6px rgb(15 23 42 / 0.05);
+  --shadow-raised: 0 18px 40px -18px rgb(31 79 209 / 0.35);
+}

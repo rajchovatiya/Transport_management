@@ -38,3 +38,6 @@ Thumbs.db
 # Local data
 infra/data/
 coverage/
+
+# Next.js generated
+next-env.d.ts

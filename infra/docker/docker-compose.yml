@@ -1,0 +1,54 @@
+# Local development services for M1+. Not used by the M0 website preview.
+# Start with:  docker compose -f infra/docker/docker-compose.yml up -d
+# Passwords below are for your own computer only. Never use them on a server.
+
+name: transport-exchange
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: tx
+      POSTGRES_PASSWORD: tx_local_only
+      POSTGRES_DB: tx
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tx -d tx"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+  # S3-compatible file storage (stands in for AWS S3 locally)
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: tx
+      MINIO_ROOT_PASSWORD: tx_local_only
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  # Catches emails sent by the app; open http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
