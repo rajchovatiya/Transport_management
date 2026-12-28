@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RoleGate } from "@/components/app/role-gate";
 import { VehicleForm } from "@/components/carrier/vehicle-form";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader } from "@tx/ui/misc";
 
 export const metadata: Metadata = { title: "Add a truck" };
 

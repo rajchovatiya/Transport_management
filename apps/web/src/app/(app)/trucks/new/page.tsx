@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PostTruckForm } from "@/components/forms/post-truck-form";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader } from "@tx/ui/misc";
 
 export const metadata: Metadata = { title: "Post a truck" };
 

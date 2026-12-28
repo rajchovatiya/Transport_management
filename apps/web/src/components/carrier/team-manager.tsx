@@ -4,12 +4,12 @@ import { isValidIndianMobile, maskIndianMobile } from "@tx/utils";
 import { CircleCheck, Send, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
-import { Dialog } from "@/components/ui/dialog";
-import { ChoiceCard, Field, Input, Select } from "@/components/ui/field";
-import { Avatar, Notice, PageHeader } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card, CardHeader } from "@tx/ui/card";
+import { Dialog } from "@tx/ui/dialog";
+import { ChoiceCard, Field, Input, Select } from "@tx/ui/field";
+import { Avatar, Notice, PageHeader } from "@tx/ui/misc";
 import { ROLE_INFO, TEAM, TEAM_INVITES, type TeamMember, type TeamRole } from "@/lib/carrier-data";
 
 const OFFICE_ROLES: TeamRole[] = ["Manager", "Staff"];
@@ -112,6 +112,11 @@ export function TeamManager() {
                       <span className="font-semibold text-ink">{i.phoneMasked}</span> · {i.role} ·
                       sent {i.sent.toLowerCase()}
                     </span>
+                    {i.token ? (
+                      <ButtonLink href={`/invite/${i.token}`} variant="ghost" size="sm">
+                        Open link
+                      </ButtonLink>
+                    ) : null}
                     <Button
                       variant="outline"
                       size="sm"

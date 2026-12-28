@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RoleGate } from "@/components/app/role-gate";
 import { RouteEditForm } from "@/components/carrier/route-edit-form";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader } from "@tx/ui/misc";
 import { findRegularRoute } from "@/lib/carrier-data";
 
 export const metadata: Metadata = { title: "Edit route" };

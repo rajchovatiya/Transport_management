@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RoleGate } from "@/components/app/role-gate";
 import { RateCardEditor } from "@/components/carrier/rate-card-editor";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader } from "@tx/ui/misc";
 import { findRateCard } from "@/lib/carrier-data";
 
 export const metadata: Metadata = { title: "Rate card" };

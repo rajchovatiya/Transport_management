@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { RoleGate } from "@/components/app/role-gate";
 import { RoutePublisher } from "@/components/forms/route-publisher";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader } from "@tx/ui/misc";
 
 export const metadata: Metadata = { title: "Add regular routes" };
 

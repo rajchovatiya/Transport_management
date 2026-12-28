@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RoleGate } from "@/components/app/role-gate";
 import { VehicleForm } from "@/components/carrier/vehicle-form";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader } from "@tx/ui/misc";
 import { findFleetVehicle } from "@/lib/carrier-data";
 
 type Props = { params: Promise<{ id: string }> };

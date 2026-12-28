@@ -7,11 +7,11 @@ import { useState } from "react";
 import { RoleGate } from "@/components/app/role-gate";
 import { RouteLine } from "@/components/listing/bits";
 import { SendQuoteDialog } from "@/components/listing/send-quote-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Avatar, Notice, PageHeader, StatCard } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card, CardHeader } from "@tx/ui/card";
+import { EmptyState } from "@tx/ui/empty-state";
+import { Avatar, Notice, PageHeader, StatCard } from "@tx/ui/misc";
 import { findVehicle } from "@/lib/data";
 import {
   daysFromToday,

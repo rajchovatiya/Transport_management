@@ -1,15 +1,18 @@
 "use client";
 
 import { formatIndianMobile, isValidIndianMobile } from "@tx/utils";
-import { ArrowLeft, KeyRound, Smartphone } from "lucide-react";
+import { ArrowLeft, KeyRound, ShieldCheck, Smartphone } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
+import { Button } from "@tx/ui/button";
+import { Field, Input } from "@tx/ui/field";
 
-export function LoginForm() {
+export function LoginForm({ next = "/onboarding" }: { next?: string }) {
   const router = useRouter();
-  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [step, setStep] = useState<"phone" | "otp" | "consent">("phone");
+  const [agree, setAgree] = useState(false);
+  const [offers, setOffers] = useState(false);
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +37,68 @@ export function LoginForm() {
     e.preventDefault();
     if (!/^\d{6}$/.test(otp)) return setError("Please enter the 6-digit code.");
     setError(null);
-    router.push("/onboarding");
+    setStep("consent");
+  }
+
+  if (step === "consent") {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (agree) router.push(next);
+        }}
+      >
+        <p className="flex items-center gap-2 text-lg font-semibold text-ink">
+          <ShieldCheck className="size-6 text-brand-600" aria-hidden /> Before you start
+        </p>
+        <ul className="mt-3 space-y-2 rounded-2xl bg-canvas p-4 text-sm text-ink-soft">
+          <li>We use your number to log you in and to let people you deal with contact you.</li>
+          <li>Logged-in users can see your number. You can turn this off in settings.</li>
+          <li>We never sell your data. You can download or delete it at any time.</li>
+        </ul>
+        <label className="mt-5 flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1 size-5 accent-brand-600"
+            checked={agree}
+            onChange={(e) => setAgree(e.target.checked)}
+          />
+          <span className="text-ink">
+            I agree to the{" "}
+            <Link
+              href="/legal/terms"
+              target="_blank"
+              className="font-semibold text-brand-700 underline"
+            >
+              terms of use
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/legal/privacy"
+              target="_blank"
+              className="font-semibold text-brand-700 underline"
+            >
+              privacy policy
+            </Link>
+            .
+          </span>
+        </label>
+        <label className="mt-3 flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1 size-5 accent-brand-600"
+            checked={offers}
+            onChange={(e) => setOffers(e.target.checked)}
+          />
+          <span className="text-ink-soft">
+            Send me tips and offers on WhatsApp <span className="text-ink-muted">(optional)</span>
+          </span>
+        </label>
+        <Button type="submit" size="lg" full className="mt-6" disabled={!agree}>
+          Agree and continue
+        </Button>
+      </form>
+    );
   }
 
   if (step === "phone") {

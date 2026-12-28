@@ -1,5 +1,5 @@
 import { formatDateRange, formatINR, formatVehicleNumber } from "@tx/utils";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@tx/ui/badge";
 import { findVehicle } from "@/lib/data";
 import type { FleetVehicle, PostStatus, TruckPostRecord } from "@/lib/carrier-data";
 

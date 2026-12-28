@@ -2,9 +2,9 @@
 
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
-import { ColumnChart } from "@/components/charts/column-chart";
-import { Card, CardHeader } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/misc";
+import { ColumnChart } from "@tx/ui/column-chart";
+import { Card, CardHeader } from "@tx/ui/card";
+import { PageHeader } from "@tx/ui/misc";
 import { cn } from "@/lib/cn";
 import { REGULAR_ROUTES, REPORT_SUMMARY as S, WEEKLY_ACTIVITY } from "@/lib/carrier-data";
 

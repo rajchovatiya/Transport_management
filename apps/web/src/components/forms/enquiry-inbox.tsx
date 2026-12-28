@@ -6,10 +6,10 @@ import { useState, type FormEvent } from "react";
 import { useRole } from "@/components/app/role-context";
 import { EnquiryStatusBadge } from "@/components/dashboard/shared";
 import { SendQuoteDialog, type QuoteDraft } from "@/components/listing/send-quote-dialog";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/field";
-import { Avatar } from "@/components/ui/misc";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { Input } from "@tx/ui/field";
+import { Avatar } from "@tx/ui/misc";
 import { cn } from "@/lib/cn";
 import { SAMPLE_ENQUIRIES, type ChatMessage, type Enquiry } from "@/lib/mock";
 

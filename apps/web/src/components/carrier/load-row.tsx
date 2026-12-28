@@ -2,9 +2,10 @@
 
 import { formatDate, formatINR, formatWeight } from "@tx/utils";
 import { CircleCheck, MessageCircle, Send } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Badge } from "@tx/ui/badge";
+import { Button, ButtonLink } from "@tx/ui/button";
 import { findVehicle } from "@/lib/data";
 import type { BoardLoad } from "@/lib/carrier-data";
 
@@ -25,7 +26,9 @@ export function LoadRow({
     <div className="flex flex-wrap items-start gap-4 px-5 py-4">
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
-          {load.from} → {load.to}
+          <Link href={`/load/${load.id}`} className="hover:underline">
+            {load.from} → {load.to}
+          </Link>
           {tag}
         </p>
         <p className="mt-0.5 text-sm text-ink-soft">

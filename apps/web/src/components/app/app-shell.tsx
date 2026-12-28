@@ -2,15 +2,19 @@
 
 import {
   ArrowLeft,
+  Bell,
+  BellRing,
   Building2,
   ChartColumn,
   ClipboardList,
-  FileText,
+  Gift,
   Inbox,
   IndianRupee,
   LayoutDashboard,
   Megaphone,
   Menu,
+  Navigation,
+  Package,
   PackageSearch,
   Plus,
   Repeat,
@@ -27,16 +31,16 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/site/logo";
 import { PreviewBanner } from "@/components/site/preview-banner";
-import { ButtonLink } from "@/components/ui/button";
-import { Avatar } from "@/components/ui/misc";
+import { ButtonLink } from "@tx/ui/button";
+import { Avatar } from "@tx/ui/misc";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/types";
+import { NOTIFICATIONS } from "@/lib/account-data";
+import { OfflineBanner } from "./offline-banner";
 import { ROLE_LABEL, RoleProvider, useRole } from "./role-context";
 
 type NavItem = { label: string; icon: LucideIcon; href?: string; badge?: number };
 type NavSection = { title?: string; items: NavItem[] };
-
-const BOOKING_HREF = "/bookings/TX-2612-000123";
 
 /** The one main action for each account type, shown as a big button above the menu. */
 const PRIMARY: Record<Role, { label: string; href: string }> = {
@@ -45,6 +49,22 @@ const PRIMARY: Record<Role, { label: string; href: string }> = {
   customer: { label: "Post a load", href: "/loads/new" },
 };
 
+const unread = (role: Role) => NOTIFICATIONS[role].filter((n) => n.unread).length;
+
+const accountSection = (role: Role): NavSection => ({
+  title: "Account",
+  items: [
+    { label: "Notifications", icon: Bell, href: "/notifications", badge: unread(role) },
+    {
+      label: role === "customer" ? "Truck alerts" : "Load alerts",
+      icon: BellRing,
+      href: "/alerts",
+    },
+    { label: "Settings", icon: Settings, href: "/settings" },
+    { label: "Invite friends", icon: Gift, href: "/refer" },
+  ],
+});
+
 const NAV: Record<Role, NavSection[]> = {
   agency: [
     {
@@ -52,7 +72,7 @@ const NAV: Record<Role, NavSection[]> = {
         { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
         { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 6 },
         { label: "Find loads", icon: PackageSearch, href: "/find-loads" },
-        { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
+        { label: "Bookings", icon: ClipboardList, href: "/bookings", badge: 1 },
       ],
     },
     {
@@ -73,14 +93,16 @@ const NAV: Record<Role, NavSection[]> = {
         { label: "Business profile", icon: Building2, href: "/profile" },
       ],
     },
+    accountSection("agency"),
   ],
   driver: [
     {
       items: [
         { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+        { label: "Current trip", icon: Navigation, href: "/trip" },
         { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 2 },
         { label: "Find loads", icon: PackageSearch, href: "/find-loads" },
-        { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
+        { label: "Bookings", icon: ClipboardList, href: "/bookings" },
       ],
     },
     {
@@ -91,18 +113,19 @@ const NAV: Record<Role, NavSection[]> = {
         { label: "My profile", icon: UserRound, href: "/profile" },
       ],
     },
+    accountSection("driver"),
   ],
   customer: [
     {
       items: [
         { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
         { label: "Find trucks", icon: Search, href: "/search" },
-        { label: "My load & quotes", icon: FileText, href: "/loads/LD-1042" },
+        { label: "My loads", icon: Package, href: "/loads" },
         { label: "Enquiries", icon: Inbox, href: "/enquiries", badge: 1 },
-        { label: "Bookings", icon: ClipboardList, href: BOOKING_HREF },
+        { label: "Bookings", icon: ClipboardList, href: "/bookings" },
       ],
     },
-    { title: "Account", items: [{ label: "Settings", icon: Settings }] },
+    accountSection("customer"),
   ],
 };
 
@@ -255,15 +278,17 @@ function Shell({ children }: { children: ReactNode }) {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="min-h-dvh bg-canvas">
-      <PreviewBanner />
+    <div className="min-h-dvh bg-canvas print:bg-white">
+      <div className="print:hidden">
+        <PreviewBanner />
+      </div>
       <div className="flex">
-        <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 overflow-y-auto border-r border-line bg-white lg:block">
+        <aside className="sticky top-0 hidden h-dvh w-72 print:hidden shrink-0 overflow-y-auto border-r border-line bg-white lg:block">
           <SidebarContent />
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white/95 px-4 backdrop-blur lg:hidden">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white/95 px-4 backdrop-blur lg:hidden print:hidden">
             <Logo />
             <button
               type="button"
@@ -274,7 +299,10 @@ function Shell({ children }: { children: ReactNode }) {
               <Menu className="size-6" />
             </button>
           </header>
-          <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+          <OfflineBanner />
+          <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8 print:max-w-none print:p-0">
+            {children}
+          </main>
         </div>
       </div>
 

@@ -13,12 +13,12 @@ import {
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { CityDatalist, CITY_LIST_ID } from "@/components/search/place-input";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Dialog } from "@/components/ui/dialog";
-import { Field, Input, Select } from "@/components/ui/field";
-import { Notice } from "@/components/ui/misc";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { Dialog } from "@tx/ui/dialog";
+import { Field, Input, Select } from "@tx/ui/field";
+import { Notice } from "@tx/ui/misc";
+import { Switch } from "@tx/ui/switch";
 import { cn } from "@/lib/cn";
 import { VEHICLE_TYPES, findCity, findVehicle } from "@/lib/data";
 import type { RateCard, RateRow } from "@/lib/carrier-data";

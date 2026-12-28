@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { Badge, type BadgeTone } from "@tx/ui/badge";
 import type { Enquiry } from "@/lib/mock";
 
 const STATUS_TONE: Record<Enquiry["status"], BadgeTone> = {

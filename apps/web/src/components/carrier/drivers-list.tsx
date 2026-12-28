@@ -3,13 +3,13 @@
 import { formatVehicleNumber, isValidIndianMobile, maskIndianMobile } from "@tx/utils";
 import { CircleCheck, MessageCircle, Pencil, Plus, Trash2, Truck, UserRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Dialog } from "@/components/ui/dialog";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Field, Input, Select } from "@/components/ui/field";
-import { Avatar, Notice, PageHeader } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { Dialog } from "@tx/ui/dialog";
+import { EmptyState } from "@tx/ui/empty-state";
+import { Field, Input, Select } from "@tx/ui/field";
+import { Avatar, Notice, PageHeader } from "@tx/ui/misc";
 import { findVehicle } from "@/lib/data";
 import { AGENCY_VEHICLES, DRIVERS, findFleetVehicle, type FleetDriver } from "@/lib/carrier-data";
 

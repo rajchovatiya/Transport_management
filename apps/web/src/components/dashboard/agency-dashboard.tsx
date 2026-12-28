@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
-import { Avatar, PageHeader, StatCard } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card, CardHeader } from "@tx/ui/card";
+import { Avatar, PageHeader, StatCard } from "@tx/ui/misc";
 import { AGENCY_STATS, FLEET_STATUS, MATCHING_LOADS, SAMPLE_ENQUIRIES } from "@/lib/mock";
 import { EnquiryStatusBadge, QuickAction } from "./shared";
 

@@ -44,7 +44,13 @@ export type TeamMember = {
   isYou?: boolean;
 };
 
-export type TeamInvite = { id: string; phoneMasked: string; role: TeamRole; sent: string };
+export type TeamInvite = {
+  id: string;
+  phoneMasked: string;
+  role: TeamRole;
+  sent: string;
+  token?: string;
+};
 
 export type PostStatus = "live" | "booked" | "expired" | "hidden";
 
@@ -375,7 +381,13 @@ export const TEAM: TeamMember[] = [
 ];
 
 export const TEAM_INVITES: TeamInvite[] = [
-  { id: "i-01", phoneMasked: "+91 93••• ••118", role: "Staff", sent: "2 days ago" },
+  {
+    id: "i-01",
+    phoneMasked: "+91 93••• ••118",
+    role: "Staff",
+    sent: "2 days ago",
+    token: "TEAM-8K2P",
+  },
 ];
 
 export const ROLE_INFO: Record<TeamRole, { summary: string; can: string[] }> = {

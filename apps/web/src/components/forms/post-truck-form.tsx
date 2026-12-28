@@ -12,10 +12,10 @@ import { ArrowLeft, ArrowRight, CircleCheck, Globe, MapPin, Plus, Share2, X } fr
 import { useState, type FormEvent } from "react";
 import { RouteLine } from "@/components/listing/bits";
 import { CityDatalist, PlaceInput } from "@/components/search/place-input";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { ChoiceCard, Field, Input, Select, Textarea } from "@/components/ui/field";
-import { Notice, Steps } from "@/components/ui/misc";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { ChoiceCard, Field, Input, Select, Textarea } from "@tx/ui/field";
+import { Notice, Steps } from "@tx/ui/misc";
 import { cn } from "@/lib/cn";
 import { VEHICLE_TYPES, findCity, findVehicle } from "@/lib/data";
 import { AGENCY_VEHICLES, findFleetVehicle, type FleetVehicle } from "@/lib/carrier-data";

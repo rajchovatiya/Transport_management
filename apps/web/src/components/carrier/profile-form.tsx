@@ -6,12 +6,12 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRole } from "@/components/app/role-context";
 import { CityDatalist, PlaceInput } from "@/components/search/place-input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
-import { Field, Input, Textarea } from "@/components/ui/field";
-import { Avatar, Notice, PageHeader, Rating } from "@/components/ui/misc";
-import { Switch } from "@/components/ui/switch";
+import { Badge } from "@tx/ui/badge";
+import { Button } from "@tx/ui/button";
+import { Card, CardHeader } from "@tx/ui/card";
+import { Field, Input, Textarea } from "@tx/ui/field";
+import { Avatar, Notice, PageHeader, Rating } from "@tx/ui/misc";
+import { Switch } from "@tx/ui/switch";
 import { cn } from "@/lib/cn";
 import { CITIES, VEHICLE_TYPES, carrierBySlug } from "@/lib/data";
 

@@ -1,7 +1,7 @@
 import { formatDateRange } from "@tx/utils";
 import { Calendar, Clock, Truck } from "lucide-react";
 import Link from "next/link";
-import { Avatar, Rating } from "@/components/ui/misc";
+import { Avatar, Rating } from "@tx/ui/misc";
 import { toSearchParams } from "@/lib/search";
 import type { ResultItem, SearchQuery } from "@/lib/types";
 import { MatchTag, PriceTag, RouteLine } from "./bits";

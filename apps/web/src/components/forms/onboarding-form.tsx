@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { saveRole } from "@/components/app/role-context";
 import { CityDatalist, PlaceInput } from "@/components/search/place-input";
-import { Button } from "@/components/ui/button";
-import { ChoiceCard, Field, Input, Select } from "@/components/ui/field";
+import { Button } from "@tx/ui/button";
+import { ChoiceCard, Field, Input, Select } from "@tx/ui/field";
 import { VEHICLE_TYPES } from "@/lib/data";
 import type { Role } from "@/lib/types";
 

@@ -1,10 +1,10 @@
 import { formatDate } from "@tx/utils";
 import { ChevronRight, IndianRupee, Plus } from "lucide-react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Notice, PageHeader } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { Notice, PageHeader } from "@tx/ui/misc";
 import { RATE_CARDS } from "@/lib/carrier-data";
 
 export function RateCardsList() {

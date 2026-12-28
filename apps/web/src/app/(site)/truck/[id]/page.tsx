@@ -3,10 +3,11 @@ import { ArrowLeft, CircleCheck, Info } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactActions } from "@/components/listing/contact-actions";
+import { ReportButton } from "@/components/listing/report-button";
 import { MatchTag, PriceTag, RouteLine, SafetyTip } from "@/components/listing/bits";
-import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Avatar, Container, Notice, Rating } from "@/components/ui/misc";
+import { ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { Avatar, Container, Notice, Rating } from "@tx/ui/misc";
 import { findResult, parseSearchQuery, toSearchParams } from "@/lib/search";
 
 type Props = {
@@ -175,6 +176,7 @@ export default async function TruckPage({ params, searchParams }: Props) {
           </Card>
 
           <SafetyTip />
+          <ReportButton target="listing" className="px-1" />
         </aside>
       </div>
     </Container>

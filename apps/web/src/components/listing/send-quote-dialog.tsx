@@ -2,9 +2,9 @@
 
 import { formatINR, formatVehicleNumber } from "@tx/utils";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Button } from "@tx/ui/button";
+import { Dialog } from "@tx/ui/dialog";
+import { Field, Input, Select } from "@tx/ui/field";
 import { findVehicle } from "@/lib/data";
 import type { FleetVehicle } from "@/lib/carrier-data";
 

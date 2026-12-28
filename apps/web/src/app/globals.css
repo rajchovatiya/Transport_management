@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "@tx/design-tokens/theme.css";
 
+/* Shared components live outside this app; let Tailwind see their class names. */
+@source "../../../../packages/ui/src";
+
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
 }

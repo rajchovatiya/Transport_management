@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PostLoadForm } from "@/components/forms/post-load-form";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader } from "@tx/ui/misc";
 import { findCity } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Post a load" };

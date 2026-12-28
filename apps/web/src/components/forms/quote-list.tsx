@@ -4,11 +4,11 @@ import { formatDate, formatINR, formatTime } from "@tx/utils";
 import { CircleCheck, CircleX, Clock, MessageCircle, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Dialog } from "@/components/ui/dialog";
-import { Avatar, Notice } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { Dialog } from "@tx/ui/dialog";
+import { Avatar, Notice } from "@tx/ui/misc";
 import { cn } from "@/lib/cn";
 import type { Quote } from "@/lib/mock";
 

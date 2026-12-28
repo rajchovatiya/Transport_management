@@ -1,12 +1,12 @@
 import { formatDate, formatINR, formatWeight } from "@tx/utils";
-import { Info, MapPinned, Package, TriangleAlert } from "lucide-react";
+import { BellRing, Info, MapPinned, Package, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { SafetyTip } from "@/components/listing/bits";
 import { TruckCard } from "@/components/listing/truck-card";
 import { SearchForm } from "@/components/search/search-form";
-import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Container, Notice } from "@/components/ui/misc";
+import { ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { Container, Notice } from "@tx/ui/misc";
 import { buildResults, parseSearchQuery } from "@/lib/search";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -115,6 +115,14 @@ export default async function SearchPage({ searchParams }: Props) {
                 className="mt-4"
               >
                 Post my load
+              </ButtonLink>
+              <ButtonLink
+                href={`/alerts?from=${query.from}&to=${query.to}`}
+                variant="ghost"
+                full
+                className="mt-2"
+              >
+                <BellRing /> Get alerts for this route
               </ButtonLink>
             </Card>
             <SafetyTip />

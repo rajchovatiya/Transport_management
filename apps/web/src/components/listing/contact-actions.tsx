@@ -3,9 +3,9 @@
 import { formatDate, formatWeight } from "@tx/utils";
 import { CircleCheck, MessageCircle, Phone, Send } from "lucide-react";
 import { useState } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { Field, Textarea } from "@/components/ui/field";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Dialog } from "@tx/ui/dialog";
+import { Field, Textarea } from "@tx/ui/field";
 import { cn } from "@/lib/cn";
 import { SafetyTip } from "./bits";
 

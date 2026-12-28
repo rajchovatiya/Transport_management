@@ -2,10 +2,10 @@ import { formatDate, formatINR, formatWeight } from "@tx/utils";
 import { ArrowRight, Inbox, Package, Truck } from "lucide-react";
 import { RouteLine } from "@/components/listing/bits";
 import { SearchForm } from "@/components/search/search-form";
-import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { PageHeader } from "@tx/ui/misc";
 import { SAMPLE_BOOKING, SAMPLE_LOAD } from "@/lib/mock";
 import { QuickAction } from "./shared";
 

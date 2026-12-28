@@ -13,10 +13,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { SearchForm } from "@/components/search/search-form";
-import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Container } from "@/components/ui/misc";
+import { ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { Container } from "@tx/ui/misc";
 import { POPULAR_ROUTES } from "@/lib/data";
+import { laneHref } from "@/lib/seo";
 
 const CHOICES = [
   {
@@ -227,7 +228,7 @@ export default function HomePage() {
             {POPULAR_ROUTES.map(([from, to]) => (
               <Link
                 key={`${from}-${to}`}
-                href={`/search?from=${from}&to=${to}`}
+                href={laneHref(from, to)}
                 className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[15px] font-medium text-ink-soft shadow-sm hover:border-brand-300 hover:text-brand-700"
               >
                 {from} <ArrowRight className="size-4 text-ink-muted" aria-hidden /> {to}

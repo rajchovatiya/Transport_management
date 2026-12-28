@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { OnboardingForm } from "@/components/forms/onboarding-form";
-import { Card } from "@/components/ui/card";
-import { Container } from "@/components/ui/misc";
+import { Card } from "@tx/ui/card";
+import { Container } from "@tx/ui/misc";
 
 export const metadata: Metadata = { title: "Create your account" };
 

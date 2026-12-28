@@ -2,8 +2,8 @@
 
 import { Building2, Truck } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
 import type { Role } from "@/lib/types";
 import { ROLE_LABEL, useRole } from "./role-context";
 

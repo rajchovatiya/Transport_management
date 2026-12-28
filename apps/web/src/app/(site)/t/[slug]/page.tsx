@@ -2,10 +2,13 @@ import { CalendarDays, CircleCheck, MapPin, Repeat, Star, Timer, Truck } from "l
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContactActions } from "@/components/listing/contact-actions";
+import { ReportButton } from "@/components/listing/report-button";
+import { ButtonLink } from "@tx/ui/button";
+import { REVIEW_POOL } from "@/lib/account-data";
 import { RouteLine } from "@/components/listing/bits";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader } from "@/components/ui/card";
-import { Avatar, Container, Rating, StatCard } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { Card, CardHeader } from "@tx/ui/card";
+import { Avatar, Container, Rating, StatCard } from "@tx/ui/misc";
 import { CITIES, findCarrier } from "@/lib/data";
 import { istDateString } from "@tx/utils";
 
@@ -17,30 +20,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const SCHEDULES = ["Daily", "Every Mon & Thu", "Every Tue, Fri", "Daily", "Every Sat"];
-
-const REVIEWS = [
-  {
-    name: "Patel Ceramics",
-    rating: 5,
-    when: "2 weeks ago",
-    tags: ["On time", "Good truck"],
-    text: "Truck came on time and the driver was careful with the tiles.",
-  },
-  {
-    name: "Krishna Agro",
-    rating: 4,
-    when: "1 month ago",
-    tags: ["Fair price"],
-    text: "Good service. Reached one day late due to traffic at the check post, but they kept us informed.",
-  },
-  {
-    name: "Om Engineering",
-    rating: 5,
-    when: "2 months ago",
-    tags: ["Polite", "Helpful"],
-    text: "Third time booking with them. Always reliable.",
-  },
-];
 
 export default async function CarrierProfilePage({ params }: Props) {
   const carrier = findCarrier((await params).slug);
@@ -85,18 +64,20 @@ export default async function CarrierProfilePage({ params }: Props) {
               </p>
             </div>
           </div>
-          <ContactActions
-            className="md:w-80"
-            layout="stack"
-            carrierName={carrier.name}
-            replyMinutes={carrier.replyMinutes}
-            trip={{
-              from: carrier.city,
-              to: destinations[0]?.name ?? "Delhi",
-              date: today,
-              weightKg: 5000,
-            }}
-          />
+          <div className="md:w-80">
+            <ContactActions
+              layout="stack"
+              carrierName={carrier.name}
+              replyMinutes={carrier.replyMinutes}
+              trip={{
+                from: carrier.city,
+                to: destinations[0]?.name ?? "Delhi",
+                date: today,
+                weightKg: 5000,
+              }}
+            />
+            <ReportButton target="profile" className="mt-3" />
+          </div>
         </div>
       </Card>
 
@@ -153,7 +134,7 @@ export default async function CarrierProfilePage({ params }: Props) {
             description={`${carrier.reviews} reviews from real bookings`}
           />
           <ul className="divide-y divide-line">
-            {REVIEWS.map((r) => (
+            {REVIEW_POOL.slice(0, 3).map((r) => (
               <li key={r.name} className="px-5 py-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-semibold text-ink">{r.name}</p>
@@ -181,6 +162,11 @@ export default async function CarrierProfilePage({ params }: Props) {
               </li>
             ))}
           </ul>
+          <div className="border-t border-line px-5 py-4">
+            <ButtonLink href={`/t/${carrier.slug}/reviews`} variant="outline" full>
+              See all {carrier.reviews} reviews
+            </ButtonLink>
+          </div>
         </Card>
       </div>
     </Container>

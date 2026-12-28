@@ -4,8 +4,8 @@ import { Menu, Package, Search, Truck, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ButtonLink } from "@/components/ui/button";
-import { Container } from "@/components/ui/misc";
+import { ButtonLink } from "@tx/ui/button";
+import { Container } from "@tx/ui/misc";
 import { cn } from "@/lib/cn";
 import { Logo } from "./logo";
 

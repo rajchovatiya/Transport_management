@@ -5,9 +5,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { QuoteList } from "@/components/forms/quote-list";
 import { RouteLine, SafetyTip } from "@/components/listing/bits";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { Card } from "@tx/ui/card";
+import { PageHeader } from "@tx/ui/misc";
 import { SAMPLE_LOAD } from "@/lib/mock";
 
 export const metadata: Metadata = { title: "My load" };
@@ -33,10 +33,10 @@ export default async function LoadPage({ params }: Props) {
       <PageHeader
         back={
           <Link
-            href="/dashboard"
+            href="/loads"
             className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"
           >
-            <ArrowLeft className="size-4" aria-hidden /> Dashboard
+            <ArrowLeft className="size-4" aria-hidden /> My loads
           </Link>
         }
         title={`${load.from} → ${load.to}`}

@@ -1,6 +1,6 @@
 import { MapPinned } from "lucide-react";
 import { Logo } from "@/components/site/logo";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@tx/ui/button";
 
 export default function NotFound() {
   return (

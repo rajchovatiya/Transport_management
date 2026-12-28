@@ -22,10 +22,10 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { RouteLine } from "@/components/listing/bits";
-import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
-import { Notice, PageHeader } from "@/components/ui/misc";
+import { Badge } from "@tx/ui/badge";
+import { Button, ButtonLink } from "@tx/ui/button";
+import { Card, CardHeader } from "@tx/ui/card";
+import { Notice, PageHeader } from "@tx/ui/misc";
 import { DRIVER_POST, LOADS_NEAR_DRIVER } from "@/lib/mock";
 import { QuickAction } from "./shared";
 
@@ -109,10 +109,10 @@ export function DriverDashboard() {
           text={`${post.enquiries} customers asked about your truck`}
         />
         <QuickAction
-          href="/bookings/TX-2612-000123"
+          href="/trip"
           icon={<Package />}
           title="My current trip"
-          text="Morbi → Pune · On the way"
+          text="Delhi → Rajkot · Pickup 26 Dec"
         />
       </div>
 

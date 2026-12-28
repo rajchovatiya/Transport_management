@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EnquiryInbox } from "@/components/forms/enquiry-inbox";
-import { PageHeader } from "@/components/ui/misc";
+import { PageHeader } from "@tx/ui/misc";
 
 export const metadata: Metadata = { title: "Enquiries" };
 

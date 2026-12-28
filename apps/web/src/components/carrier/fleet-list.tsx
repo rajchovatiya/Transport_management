@@ -3,13 +3,13 @@
 import { formatVehicleNumber, normalizeVehicleNumber } from "@tx/utils";
 import { MapPin, Megaphone, Pencil, Plus, Search, Truck, UserRound } from "lucide-react";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/field";
-import { Notice, PageHeader } from "@/components/ui/misc";
-import { Segmented } from "@/components/ui/segmented";
+import { Badge } from "@tx/ui/badge";
+import { ButtonLink } from "@tx/ui/button";
+import { Card } from "@tx/ui/card";
+import { EmptyState } from "@tx/ui/empty-state";
+import { Input } from "@tx/ui/field";
+import { Notice, PageHeader } from "@tx/ui/misc";
+import { Segmented } from "@tx/ui/segmented";
 import { findVehicle } from "@/lib/data";
 import { AGENCY_VEHICLES, findFleetDriver, type VehicleStatus } from "@/lib/carrier-data";
 

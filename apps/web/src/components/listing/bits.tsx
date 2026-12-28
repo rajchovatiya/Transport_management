@@ -1,6 +1,6 @@
 import { formatINR } from "@tx/utils";
 import { CircleCheck, MoveRight, Repeat, Route, ShieldAlert } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@tx/ui/badge";
 import { cn } from "@/lib/cn";
 import type { MatchKind, PriceBasis } from "@/lib/types";
 

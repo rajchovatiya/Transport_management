@@ -1,6 +1,6 @@
 import { MapPin } from "lucide-react";
 import type { ComponentProps } from "react";
-import { Input } from "@/components/ui/field";
+import { Input } from "@tx/ui/field";
 import { CITIES } from "@/lib/data";
 
 export const CITY_LIST_ID = "tx-city-list";
